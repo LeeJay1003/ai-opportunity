@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect id="page-background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF"/>
+
+  <g id="page-heading" data-pptx-bounds="64 42 1152 140">
+    <rect x="66" y="46" width="7" height="59" rx="3" fill="#0B63E5"/>
+    <text x="91" y="96" font-size="54" font-weight="bold" fill="#14213A">AI商机管理平台</text>
+    <text x="92" y="149" font-size="30" fill="#66758D">从商机建档到跟进督办，形成清晰、可追溯的工作闭环</text>
+    <rect x="1041" y="51" width="175" height="39" rx="19" fill="#EAF4FF"/>
+    <text x="1128" y="77" text-anchor="middle" font-size="18" font-weight="bold" fill="#0849AD">一站式协同管理</text>
+  </g>
+
+  <g id="opportunity-workflow" data-pptx-bounds="64 201 1152 314">
+    <text x="67" y="229" font-size="18" font-weight="bold" fill="#0849AD">业务主流程</text>
+    <line x1="168" y1="287" x2="1049" y2="287" stroke="#0B63E5" stroke-width="5"/>
+    <line x1="1049" y1="287" x2="1191" y2="287" stroke="#D7E3F2" stroke-width="5"/>
+
+    <g id="step-create">
+      <circle cx="170" cy="287" r="39" fill="#0B63E5"/>
+      <use data-icon="tabler-filled/file-text" x="148" y="265" width="44" height="44" fill="#FFFFFF"/>
+      <text x="66" y="374" font-size="31" font-weight="bold" fill="#14213A">01  商机建档</text>
+      <text x="66" y="414" font-size="20" fill="#66758D">客户需求、金额、阶段<tspan x="66" dy="32">区县、网格、支撑单位</tspan></text>
+    </g>
+
+    <g id="step-weekly">
+      <circle cx="459" cy="287" r="39" fill="#0B63E5"/>
+      <use data-icon="tabler-filled/calendar-week" x="437" y="265" width="44" height="44" fill="#FFFFFF"/>
+      <text x="355" y="374" font-size="31" font-weight="bold" fill="#14213A">02  每周进展</text>
+      <text x="355" y="414" font-size="20" fill="#66758D">本周进展、下周计划<tspan x="355" dy="32">风险与市公司协调事项</tspan></text>
+    </g>
+
+    <g id="step-visit">
+      <circle cx="748" cy="287" r="39" fill="#0B63E5"/>
+      <use data-icon="tabler-filled/messages" x="726" y="265" width="44" height="44" fill="#FFFFFF"/>
+      <text x="644" y="374" font-size="31" font-weight="bold" fill="#14213A">03  拜访反馈</text>
+      <text x="644" y="414" font-size="20" fill="#66758D">拜访对象与客户反馈<tspan x="644" dy="32">成果和下一步行动</tspan></text>
+    </g>
+
+    <g id="step-analysis">
+      <circle cx="1037" cy="287" r="39" fill="#0B63E5"/>
+      <use data-icon="tabler-filled/report-analytics" x="1015" y="265" width="44" height="44" fill="#FFFFFF"/>
+      <text x="933" y="374" font-size="31" font-weight="bold" fill="#14213A">04  督办分析</text>
+      <text x="933" y="414" font-size="20" fill="#66758D">新增、未更新明细<tspan x="933" dy="32">两周预警与区县对比</tspan></text>
+    </g>
+    <line x1="66" y1="493" x2="1214" y2="493" stroke="#D7E3F2" stroke-width="2"/>
+  </g>
+
+  <g id="support-permissions" data-pptx-bounds="64 529 353 145">
+    <use data-icon="tabler-filled/shield-check" x="66" y="541" width="34" height="34" fill="#14B8D4"/>
+    <text x="110" y="567" font-size="24" font-weight="bold" fill="#14213A">分级权限</text>
+    <text x="66" y="610" font-size="19" fill="#66758D">市公司看全局；区县看本区县；<tspan x="66" dy="30">网格只看本网格</tspan></text>
+  </g>
+
+  <g id="support-traceability" data-pptx-bounds="440 529 355 145">
+    <line x1="442" y1="538" x2="442" y2="655" stroke="#D7E3F2" stroke-width="2"/>
+    <use data-icon="tabler-filled/file-diff" x="464" y="541" width="34" height="34" fill="#14B8D4"/>
+    <text x="508" y="567" font-size="24" font-weight="bold" fill="#14213A">过程可追溯</text>
+    <text x="464" y="610" font-size="19" fill="#66758D">历史版本、回收站与商机导出<tspan x="464" dy="30">关键修改有据可查</tspan></text>
+  </g>
+
+  <g id="support-knowledge" data-pptx-bounds="817 529 397 145">
+    <line x1="818" y1="538" x2="818" y2="655" stroke="#D7E3F2" stroke-width="2"/>
+    <use data-icon="tabler-filled/book" x="840" y="541" width="34" height="34" fill="#14B8D4"/>
+    <text x="884" y="567" font-size="24" font-weight="bold" fill="#14213A">知识与产品支撑</text>
+    <text x="840" y="610" font-size="19" fill="#66758D">标准产品、优秀案例、生态伙伴<tspan x="840" dy="30">及产品经理培训集中学习</tspan></text>
+  </g>
+</svg>

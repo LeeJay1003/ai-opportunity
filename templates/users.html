@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">ACCESS CONTROL</div><h1>账号管理</h1><p>{% if g.user.role=='city' %}可新增市公司、区县和网格管理员，并修改所有账号的登录名、密码和权限。{% else %}可新增本区县的区县管理员或网格管理员，并管理本区县全部账号。{% endif %}</p></div>
+  <a class="btn primary" href="{{ url_for('user_new') }}">＋ 新建账号</a>
+</div>
+<form class="filters" method="get"><input name="q" value="{{ request.args.get('q','') }}" placeholder="搜索姓名、账号或网格">{% if g.user.role=='city' %}<select name="org"><option value="">全部区县</option>{% for org in orgs %}<option value="{{ org.code }}" {% if request.args.get('org')==org.code %}selected{% endif %}>{{ org.name }}</option>{% endfor %}</select>{% endif %}<button class="btn">筛选</button></form>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>登录账号</th><th>姓名</th><th>所属区县</th><th>所属网格</th><th>权限</th><th>状态</th><th>操作</th></tr></thead><tbody>
+{% for row in users %}<tr><td><b>{{ row.username }}</b></td><td>{{ row.display_name }}</td><td>{{ row.organization_name }}</td><td>{{ row.grid_name or '—' }}</td><td><span class="tag {{ 'role-city' if row.role=='city' else ('role-branch' if not row.grid_id else 'role-grid') }}">{{ '市公司管理员' if row.role=='city' else ('区县管理员' if not row.grid_id else '网格管理员') }}</span></td><td><span class="tag {{ 'warn' if row.must_change_password else 'success' }}">{{ '首次登录待改密' if row.must_change_password else '正常' }}</span></td><td><div class="row-actions"><a class="btn small" href="{{ url_for('user_edit', user_id=row.id) }}">编辑</a>{% if row.id != g.user.id %}<form method="post" action="{{ url_for('user_reset', user_id=row.id) }}" onsubmit="return confirm('确认重置该账号密码？')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small">重置密码</button></form>{% endif %}</div></td></tr>{% else %}<tr><td colspan="7" class="empty">暂无符合条件的账号</td></tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}

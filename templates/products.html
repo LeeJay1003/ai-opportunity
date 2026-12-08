@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}AI标准产品 - AI商机管理平台{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">AI STANDARD PRODUCTS</div><h1>AI标准产品</h1><p>集中学习标准AI产品的能力、价格、宣传资料与支撑方式。</p></div>
+  {% if can_create %}<a class="btn primary" href="{{ url_for('product_new') }}">＋ 新增产品</a>{% endif %}
+</div>
+<div class="stats-grid compact-stats">
+  <div class="stat"><span>产品总数</span><strong>{{ stats.total or 0 }}</strong><em>项</em></div>
+  <div class="stat"><span>价格版本</span><strong>{{ stats.versions or 0 }}</strong><em>个</em></div>
+  <div class="stat"><span>宣传资料</span><strong>{{ stats.materials or 0 }}</strong><em>份</em></div>
+</div>
+<form class="filters panel" method="get">
+  <input name="q" value="{{ request.args.get('q','') }}" placeholder="搜索产品名称、能力、场景或标签">
+  <button class="btn" type="submit">搜索</button>
+  {% if request.args.get('q') %}<a class="btn" href="{{ url_for('products') }}">清除</a>{% endif %}
+</form>
+<div class="resource-grid product-grid">
+  {% for product in products %}
+  <article class="resource-card product-card">
+    <a class="case-cover product-cover" href="{{ url_for('product_detail', product_id=product.id) }}">
+      {% if product.cover_image %}<img src="{{ url_for('protected_upload', filename=product.cover_image) }}" alt="{{ product.name }}封面">{% else %}<span class="cover-symbol">AI</span>{% endif %}
+      <span class="product-orbit" aria-hidden="true"></span>
+    </a>
+    <div class="resource-body">
+      <div class="resource-kicker">{{ product.organization_name }}{% if product.tags %} · {{ product.tags|truncate(28) }}{% endif %}</div>
+      <h2><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h2>
+      <p>{{ (product.tagline or product.description)|truncate(96) }}</p>
+      <div class="chip-list">{% if product.industries %}<span>{{ product.industries|truncate(22) }}</span>{% endif %}{% if product.scenarios %}<span>{{ product.scenarios|truncate(22) }}</span>{% endif %}</div>
+      <div class="resource-foot">
+        <b>{% if product.starting_price %}¥{{ '%.0f'|format(product.starting_price) }} 起{% else %}价格待补充{% endif %}</b>
+        <span>{{ product.version_count }} 个版本 · {{ product.material_count }} 份资料</span>
+      </div>
+    </div>
+  </article>
+  {% else %}<div class="panel empty resource-empty">暂无产品资料{% if can_create %}，点击“新增产品”开始录入{% endif %}。</div>{% endfor %}
+</div>
+{% endblock %}

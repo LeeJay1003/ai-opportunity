@@ -1,0 +1,63 @@
+<section class="panel" id="xiaoban-deployment" aria-labelledby="xiaoban-deployment-title" style="scroll-margin-top:124px">
+  <div class="panel-head">
+    <div><h2 id="xiaoban-deployment-title">数智办部署方案</h2><span>上传数智办提供的部署方案，直接计入看板「已出具方案」，无需审核。</span></div>
+    <span class="tag {{ 'success' if opportunity.deployment_plan_path else 'neutral' }}">{{ '已上传方案' if opportunity.deployment_plan_path else '未上传方案' }}</span>
+  </div>
+  <form class="form-panel" method="post" enctype="multipart/form-data" action="{{ url_for('xiaoban_deployment_update', opportunity_id=opportunity.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <label>{{ '替换部署方案' if opportunity.deployment_plan_path else '上传部署方案' }}<input type="file" name="deployment_plan" accept=".pdf,.docx,.pptx" required><small>支持 PDF、Word 或 PPT，单份最多 50 MB。</small></label>
+    </div>
+    <div class="actions">
+      <button class="btn primary" type="submit">保存部署方案</button>
+      {% if opportunity.deployment_plan_path %}<a class="btn" href="{{ url_for('xiaoban_deployment_plan_download', opportunity_id=opportunity.id) }}">下载方案：{{ opportunity.deployment_plan_name }}</a>{% endif %}
+    </div>
+  </form>
+  {% if plan_token %}
+  <form class="form-panel" method="post" action="{{ url_for('xiaoban_deployment_plan_delete', opportunity_id=opportunity.id) }}" onsubmit="return confirm('确认删除当前部署方案？删除后不再计入已出具方案，本地部署状态不变。')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="plan_token" value="{{ plan_token }}">
+    <button class="btn danger" type="submit">删除方案</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="panel" id="xiaoban-local-deployment" aria-labelledby="xiaoban-local-deployment-title" style="scroll-margin-top:124px">
+  {% set latest = deployment_reviews[0] if deployment_reviews else none %}
+  <div class="panel-head">
+    <div><h2 id="xiaoban-local-deployment-title">本地化部署审核</h2><span>审核通过后才计入看板「已本地化部署」。</span></div>
+    {% if opportunity.local_deployed %}<span class="tag success">已完成本地部署</span>
+    {% elif latest and latest.status == 'pending' %}<span class="tag warn">待审核</span>
+    {% elif latest and latest.status == 'returned' %}<span class="tag warn">已退回</span>
+    {% else %}<span class="tag neutral">未完成本地部署</span>{% endif %}
+  </div>
+  {% if not opportunity.local_deployed and (not latest or latest.status == 'returned') %}
+  <form class="form-panel" method="post" enctype="multipart/form-data" action="{{ url_for('xiaoban_submit_deployment', opportunity_id=opportunity.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <p><strong>只有实际完成本地化部署后，才可以提交审核。</strong> 待审或退回期间仍需按周跟进。</p>
+    <div class="form-grid">
+      <label>实际部署日期 <input type="date" name="deployed_on" value="{{ latest.deployed_on if latest else '' }}" required></label>
+      <label>部署说明 <textarea name="description" maxlength="2000" required>{{ latest.description if latest else '' }}</textarea></label>
+      <label>验收截图或部署证明（选填）<input type="file" name="evidence" accept=".png,.jpg,.jpeg,.pdf,.docx,.pptx"><small>单份最多 50 MB。与部署方案分开保存，不计入已出具方案。</small></label>
+    </div>
+    <button class="btn primary" type="submit">{{ '重新提交审核' if latest else '提交部署审核' }}</button>
+  </form>
+  {% endif %}
+  {% for review in deployment_reviews %}
+  <div class="form-panel">
+    <h3>部署申请 #{{ review.id }} · {{ {'pending':'待审核','approved':'审核通过','returned':'已退回'}[review.status] }}</h3>
+    <p>实际部署日期：{{ review.deployed_on }} · 提交人：{{ review.submitter or '已注销账号' }} · 提交时间：{{ review.submitted_at|cn_datetime }}</p>
+    <p style="white-space:pre-wrap;overflow-wrap:anywhere">{{ review.description }}</p>
+    {% if review.evidence_path %}<a class="btn small" href="{{ url_for('xiaoban_deployment_evidence', opportunity_id=opportunity.id, review_id=review.id) }}">下载部署证明：{{ review.evidence_name }}</a>{% endif %}
+    {% if review.reviewed_at %}<p>审核人：{{ review.reviewer or '已注销账号' }} · 审核时间：{{ review.reviewed_at|cn_datetime }}</p>{% endif %}
+    {% if review.review_note %}<p style="white-space:pre-wrap;overflow-wrap:anywhere">审核意见：{{ review.review_note }}</p>{% endif %}
+    {% if review.status == 'pending' and can_review_deployment %}
+    <form method="post" action="{{ url_for('xiaoban_review_deployment', opportunity_id=opportunity.id, review_id=review.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>审核意见（退回时必填）<textarea name="review_note" maxlength="1000"></textarea></label>
+      <div class="actions"><button class="btn primary" name="decision" value="approved">审核通过</button><button class="btn" name="decision" value="returned">退回补充</button></div>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">{{ 'EDIT OPPORTUNITY' if opportunity else 'NEW OPPORTUNITY' }}</div><h1>{{ '编辑商机' if opportunity else '新建商机' }}</h1><p>{{ '总管理员可维护各区域已填报的商机内容，修改过程将记录操作日志。' if opportunity else '商机基础信息只需创建一次，后续按周追加进展。' }}</p></div></div>
+<form method="post" class="panel form-panel"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>基本信息</h2><div class="form-grid">
+  <label>商机名称 *<input name="title" value="{{ data.get('title','') }}" required></label><label>客户名称 *<input name="customer_name" value="{{ data.get('customer_name','') }}" required></label>
+  {% if g.user.grid_id %}
+  <label>所属区县<input value="{{ g.user.organization_name }}" disabled></label><label>所属网格<input value="{{ g.user.grid_name }}" disabled></label>
+  {% else %}
+  {% if g.user.role=='city' %}<label>所属区县 *<select id="organization-select" name="organization_id" required>{% for o in orgs %}<option value="{{ o.id }}" {% if data.get('organization_id')|int==o.id %}selected{% endif %}>{{ o.name }}</option>{% endfor %}</select></label>{% else %}<label>所属区县<input value="{{ g.user.organization_name }}" disabled></label>{% endif %}
+  <label>所属网格 *<select id="grid-select" name="grid_id" required>{% for grid in grids %}<option value="{{ grid.id }}" data-organization="{{ grid.organization_id }}" {% if data.get('grid_id')|int==grid.id %}selected{% endif %}>{{ grid.name }}</option>{% endfor %}</select></label>
+  {% endif %}
+  <label>客户行业<input name="industry" value="{{ data.get('industry','') or '' }}"></label><label>客户联系人<input name="contact_name" value="{{ data.get('contact_name','') or '' }}"></label><label>联系电话<input name="contact_phone" value="{{ data.get('contact_phone','') or '' }}"></label>
+  <label>商机负责人 *<input name="owner_name" value="{{ data.get('owner_name','') }}" required></label><label>预计金额（元）<input name="amount" type="number" min="0" step="0.01" value="{{ data.get('amount',0) or 0 }}"></label>
+  <label>当前阶段<select name="stage">{% for v in stages %}<option {% if data.get('stage',stages[0])==v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label><label>商机状态<select id="status-select" name="status">{% for v in statuses %}<option {% if data.get('status',statuses[0])==v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+  <label>预计落单时间<input name="expected_close_date" type="date" value="{{ data.get('expected_close_date','') or '' }}"></label><label>支撑单位<input name="support_units" value="{{ data.get('support_units','') or '' }}" placeholder="多个单位用顿号分隔"></label><label>支撑联系人<input name="support_contacts" value="{{ data.get('support_contacts','') or '' }}"></label>
+  </div><label>AI需求或痛点 *<textarea name="ai_need" rows="4" required>{{ data.get('ai_need','') }}</textarea></label><label>拟推荐产品/解决方案<textarea name="product_solution" rows="3">{{ data.get('product_solution','') or '' }}</textarea></label><label id="invalid-reason-field">失效原因 *<textarea id="invalid-reason" name="invalid_reason" rows="3" placeholder="请说明失效原因，便于后续复盘">{{ data.get('invalid_reason','') or '' }}</textarea></label><label>补充说明<textarea name="summary" rows="3">{{ data.get('summary','') or '' }}</textarea></label>
+  <div class="form-actions"><a class="btn" href="{{ url_for('opportunity_detail', opportunity_id=opportunity.id) if opportunity else url_for('opportunities') }}">取消</a><button class="btn primary" type="submit">{{ '保存修改' if opportunity else '保存商机' }}</button></div>
+</form>
+{% if g.user.role=='city' and not g.user.grid_id %}<script>
+(() => {
+  const organization = document.getElementById('organization-select');
+  const grid = document.getElementById('grid-select');
+  const syncGrids = () => {
+    const organizationId = organization.value;
+    let first = null;
+    for (const option of grid.options) {
+      const matches = option.dataset.organization === organizationId;
+      option.hidden = !matches;
+      option.disabled = !matches;
+      if (matches && !first) first = option;
+    }
+    if (!grid.selectedOptions.length || grid.selectedOptions[0].disabled) grid.value = first ? first.value : '';
+  };
+  organization.addEventListener('change', syncGrids);
+  syncGrids();
+})();
+</script>{% endif %}
+<script>(()=>{const status=document.getElementById('status-select');const field=document.getElementById('invalid-reason-field');const input=document.getElementById('invalid-reason');const sync=()=>{const show=status.value==='失效';field.hidden=!show;input.required=show;};status.addEventListener('change',sync);sync();})();</script>
+{% if opportunity %}<div class="danger-panel"><div><b>移入回收站</b><p>周进展和拜访记录都会保留，市公司或本区县管理员可在回收站恢复。</p></div><form method="post" action="{{ url_for('opportunity_delete', opportunity_id=opportunity.id) }}" onsubmit="return confirm('确认将商机“{{ opportunity.title|e }}”移入回收站？')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn danger" type="submit">移入回收站</button></form></div>{% endif %}
+{% endblock %}

@@ -1,0 +1,173 @@
+{
+  "schema": "ppt-master.svg-quality-report.v1",
+  "stage": "final",
+  "target": "/Users/lee/Documents/Codex/2026-08-27/2026-ai-3-pdca/projects/ai_opportunity_platform_one_slide_v2_20260917",
+  "source_fingerprint": {
+    "algorithm": "sha256",
+    "digest": "fdc23c02c7c06c8163ad23be358deca9ff920decaeefd6cd17005dd17bc3aafb",
+    "file_count": 1,
+    "files": [
+      {
+        "file": "01_ai_opportunity_platform.svg",
+        "sha256": "397eb1e7e4b26e8462c512fac08fd43c0c96111088bbc7a91d185fb76fad8f01"
+      }
+    ]
+  },
+  "summary": {
+    "total": 1,
+    "passed": 1,
+    "warnings": 0,
+    "errors": 0
+  },
+  "issue_types": {},
+  "categories": {
+    "blocking": {
+      "count": 0,
+      "issues": []
+    },
+    "introduced": {
+      "count": 0,
+      "issues": []
+    },
+    "inherited": {
+      "count": 0,
+      "issues": []
+    },
+    "source-import": {
+      "count": 0,
+      "summary": {
+        "warning_count": 0,
+        "by_code": {}
+      }
+    }
+  },
+  "drift": {
+    "colors": {
+      "#EAF4FF": [
+        "01_ai_opportunity_platform.svg"
+      ]
+    },
+    "fonts": {},
+    "sizes": {}
+  },
+  "carrier_receipt": {
+    "scope": "informational-not-a-quota",
+    "pages": 1,
+    "totals": {
+      "text_elements": 18,
+      "image_placements": 0,
+      "icons": 7,
+      "svg_geometry_elements": 12,
+      "preset_shapes": 0,
+      "page_frame_elements": 1,
+      "marker_uses": 0,
+      "inline_emphasis_runs": 0,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "pages_with": {
+      "images": 0,
+      "icons": 1,
+      "presets": 0,
+      "charts": 0,
+      "tables": 0,
+      "formulas": 0,
+      "inline_emphasis_runs": 0,
+      "gradient_uses": 0,
+      "filter_uses": 0,
+      "text_effects": 0
+    },
+    "relationship_pages": 0,
+    "geometry_elements": {
+      "circle": 4,
+      "ellipse": 0,
+      "line": 5,
+      "path": 0,
+      "polygon": 0,
+      "polyline": 0,
+      "rect": 3
+    },
+    "preset_names": {},
+    "native_objects": {
+      "chart": 0,
+      "formula_block": 0,
+      "formula_inline": 0,
+      "other": 0,
+      "table": 0
+    },
+    "image_page_max_frame_share_range": []
+  },
+  "project_issues": {
+    "template": [],
+    "animation": [],
+    "illustration": [],
+    "communication_trace": [],
+    "pptx_structure": []
+  },
+  "files": [
+    {
+      "file": "01_ai_opportunity_platform.svg",
+      "path": "/Users/lee/Documents/Codex/2026-08-27/2026-ai-3-pdca/projects/ai_opportunity_platform_one_slide_v2_20260917/svg_output/01_ai_opportunity_platform.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 18,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 7,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 0,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 3,
+              "circle": 4,
+              "ellipse": 0,
+              "line": 5,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 1,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei, Arial, sans-serif"
+        ],
+        "text_elements": 18,
+        "tspan_elements": 7,
+        "contextual_values": {
+          "colors": [
+            "#EAF4FF"
+          ]
+        }
+      },
+      "passed": true,
+      "source_sha256": "397eb1e7e4b26e8462c512fac08fd43c0c96111088bbc7a91d185fb76fad8f01"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "ppt-master.source_to_md.profile.v1",
+  "converter": "ppt_to_md.py",
+  "conversion_type": "pptx",
+  "source": {
+    "path": "AI商机管理平台-功能全景-20260917.pptx",
+    "name": "AI商机管理平台-功能全景-20260917.pptx",
+    "suffix": ".pptx",
+    "kind": "file",
+    "exists": true,
+    "size_bytes": 14860
+  },
+  "outputs": {
+    "markdown": "AI商机管理平台-功能全景-20260917.md",
+    "asset_dir": "",
+    "image_manifest": "",
+    "image_count": 0
+  },
+  "markdown": {
+    "line_count": 68,
+    "char_count": 506,
+    "heading_count": 3,
+    "table_count": 0,
+    "image_ref_count": 0,
+    "link_count": 0
+  },
+  "warnings": []
+}

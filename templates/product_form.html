@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}{{ '编辑' if product else '新增' }}AI标准产品 - AI商机管理平台{% endblock %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">{{ 'EDIT PRODUCT' if product else 'NEW PRODUCT' }}</div><h1>{{ '编辑产品' if product else '新增产品' }}</h1><p>完善产品能力、版本价格、宣传资料和售前支撑信息。</p></div></div>
+<p class="muted">上传文件会进行安全检查；产品介绍视频请填写外部学习链接。单个附件不超过50MB，单次提交的全部文件合计不超过200MB。</p>
+<form method="post" enctype="multipart/form-data" class="panel form-panel wide-form product-form" id="product-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <h2>产品基础信息</h2>
+  <div class="form-grid"><label>产品名称 *<input name="name" required value="{{ data.get('name','') or '' }}"></label><label>一句话介绍<input name="tagline" maxlength="180" value="{{ data.get('tagline','') or '' }}"></label><label>产品标签<input name="tags" value="{{ data.get('tags','') or '' }}" placeholder="多个标签用逗号分隔"></label><label>产品封面<input type="file" name="cover_image" accept=".png,.jpg,.jpeg,.webp"><small>{% if product and product.cover_original_name %}当前：{{ product.cover_original_name }}{% else %}建议使用16:9图片{% endif %}</small></label></div>
+  <label>产品详细介绍 *<textarea name="description" rows="5" required>{{ data.get('description','') or '' }}</textarea></label>
+  <h2>产品能力</h2>
+  <div class="form-grid"><label>核心功能<textarea name="core_features" rows="5">{{ data.get('core_features','') or '' }}</textarea></label><label>主要优势<textarea name="advantages" rows="5">{{ data.get('advantages','') or '' }}</textarea></label><label>适用行业<textarea name="industries" rows="5">{{ data.get('industries','') or '' }}</textarea></label><label>适用客户类型<textarea name="customer_types" rows="5">{{ data.get('customer_types','') or '' }}</textarea></label><label>典型应用场景<textarea name="scenarios" rows="5">{{ data.get('scenarios','') or '' }}</textarea></label><label>客户解决的主要问题<textarea name="pain_points" rows="5">{{ data.get('pain_points','') or '' }}</textarea></label></div>
+  <div class="dynamic-section-head"><div><h2>版本价格</h2><p>可添加基础版、专业版、旗舰版等多个版本。</p></div><button class="btn small" type="button" data-add-row="version">＋ 添加价格版本</button></div>
+  <div id="version-rows" class="dynamic-rows">{% for row in versions %}<div class="dynamic-row version-row"><input type="hidden" name="version_index" value="{{ row.index }}"><div class="dynamic-row-title"><b>价格版本</b><button type="button" class="link-btn danger-text" data-remove-row>移除</button></div><div class="form-grid"><label>版本名称<input name="version_name_{{ row.index }}" value="{{ row.name or '' }}" placeholder="如基础版"></label><label>标准价格（元）<input type="number" min="0" step="0.01" name="version_price_{{ row.index }}" value="{{ row.price or 0 }}"></label><label>价格单位<select name="version_unit_{{ row.index }}"><option value="">请选择</option>{% for option in product_price_units %}<option {% if row.unit==option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label><label>计费模式<select name="version_billing_{{ row.index }}"><option value="">请选择</option>{% for option in product_billing_models %}<option {% if row.billing==option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label><label>价格更新时间<input type="date" name="version_price_updated_at_{{ row.index }}" value="{{ row.price_updated_at or '' }}"></label><label>显示顺序<input type="number" min="0" name="version_sort_order_{{ row.index }}" value="{{ row.sort_order or loop.index0 }}"></label></div><div class="form-grid"><label>可选增购项<textarea name="version_add_ons_{{ row.index }}" rows="3">{{ row.add_ons or '' }}</textarea></label><label>最低起订要求<textarea name="version_minimum_order_{{ row.index }}" rows="3">{{ row.minimum_order or '' }}</textarea></label><label>优惠或折扣说明<textarea name="version_discount_notes_{{ row.index }}" rows="3">{{ row.discount_notes or '' }}</textarea></label></div></div>{% endfor %}</div>
+  <div class="dynamic-section-head"><div><h2>产品宣传资料</h2><p>可以上传宣传册、PPT、图片，或填写视频和外部学习链接。</p></div><button class="btn small" type="button" data-add-row="material">＋ 添加宣传资料</button></div>
+  {% if materials %}<div class="existing-materials">{% for material in materials %}<label class="existing-material"><span><b>{{ material.title }}</b><small>{{ material.material_type }} · {{ material.original_name or material.external_url }}</small></span><span><input type="checkbox" name="delete_material_ids" value="{{ material.id }}"> 删除</span></label>{% endfor %}</div>{% endif %}
+  <div id="material-rows" class="dynamic-rows">{% for row in material_rows %}<div class="dynamic-row material-row"><input type="hidden" name="material_index" value="{{ row.index }}"><div class="dynamic-row-title"><b>宣传资料</b><button type="button" class="link-btn danger-text" data-remove-row>移除</button></div><div class="form-grid"><label>资料名称<input name="material_title_{{ row.index }}" value="{{ row.title or '' }}"></label><label>资料类型<select name="material_type_{{ row.index }}">{% for option in product_material_types %}<option {% if row.type==option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label><label>上传文件<input type="file" name="material_file_{{ row.index }}" accept=".png,.jpg,.jpeg,.webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip"></label></div><label>外部学习链接<input type="url" name="material_url_{{ row.index }}" value="{{ row.url or '' }}" placeholder="https://"></label></div>{% endfor %}</div>
+  <h2>支撑信息</h2>
+  <div class="form-grid"><label>产品提供单位<input name="provider_unit" value="{{ data.get('provider_unit','') or '' }}"></label><label>支撑单位<input name="support_unit" value="{{ data.get('support_unit','') or '' }}"></label><label>产品负责人<input name="product_owner" value="{{ data.get('product_owner','') or '' }}"></label><label>产品负责人联系电话<input name="owner_phone" value="{{ data.get('owner_phone','') or '' }}"></label><label>支撑联系人<input name="support_contact" value="{{ data.get('support_contact','') or '' }}"></label><label>支撑联系方式<input name="support_phone" value="{{ data.get('support_phone','') or '' }}"></label><label>服务时间<input name="service_hours" value="{{ data.get('service_hours','') or '' }}" placeholder="如工作日 9:00-18:00"></label></div>
+  <label>售前支撑申请方式<textarea name="presales_process" rows="4">{{ data.get('presales_process','') or '' }}</textarea></label>
+  <div class="dynamic-section-head"><div><h2>自定义字段</h2><p>按产品需要自由增加参数、认证或服务说明。</p></div><button class="btn small" type="button" data-add-row="custom">＋ 添加自定义字段</button></div>
+  <div id="custom-rows" class="dynamic-rows">{% for row in custom_fields %}<div class="dynamic-row custom-row"><input type="hidden" name="custom_index" value="{{ row.index }}"><div class="dynamic-row-title"><b>自定义字段</b><button type="button" class="link-btn danger-text" data-remove-row>移除</button></div><div class="form-grid"><label>字段名称<input name="custom_name_{{ row.index }}" value="{{ row.name or '' }}"></label><label>字段类型<select name="custom_type_{{ row.index }}">{% for option in custom_field_types %}<option {% if row.type==option %}selected{% endif %}>{{ option }}</option>{% endfor %}</select></label><label>是否必填<select name="custom_required_{{ row.index }}"><option value="0" {% if row.required!='1' %}selected{% endif %}>否</option><option value="1" {% if row.required=='1' %}selected{% endif %}>是</option></select></label><label>显示顺序<input type="number" min="0" name="custom_sort_order_{{ row.index }}" value="{{ row.sort_order or loop.index0 }}"></label></div><label>字段内容<textarea name="custom_value_{{ row.index }}" rows="3">{{ row.value or '' }}</textarea></label><div class="form-grid"><label>选项内容<input name="custom_options_{{ row.index }}" value="{{ row.options or '' }}" placeholder="单选/多选时用逗号分隔"></label><label>字段说明<input name="custom_help_{{ row.index }}" value="{{ row.help or '' }}"></label></div></div>{% endfor %}</div>
+  <div class="form-actions"><a class="btn" href="{{ url_for('product_detail', product_id=product.id) if product else url_for('products') }}">取消</a><button class="btn primary" type="submit">保存产品</button></div>
+</form>
+
+<template id="version-template"><div class="dynamic-row version-row"><input type="hidden" name="version_index"><div class="dynamic-row-title"><b>价格版本</b><button type="button" class="link-btn danger-text" data-remove-row>移除</button></div><div class="form-grid"><label>版本名称<input data-name="version_name" placeholder="如基础版"></label><label>标准价格（元）<input type="number" min="0" step="0.01" data-name="version_price" value="0"></label><label>价格单位<select data-name="version_unit"><option value="">请选择</option>{% for option in product_price_units %}<option>{{ option }}</option>{% endfor %}</select></label><label>计费模式<select data-name="version_billing"><option value="">请选择</option>{% for option in product_billing_models %}<option>{{ option }}</option>{% endfor %}</select></label><label>价格更新时间<input type="date" data-name="version_price_updated_at"></label><label>显示顺序<input type="number" min="0" data-name="version_sort_order"></label></div><div class="form-grid"><label>可选增购项<textarea data-name="version_add_ons" rows="3"></textarea></label><label>最低起订要求<textarea data-name="version_minimum_order" rows="3"></textarea></label><label>优惠或折扣说明<textarea data-name="version_discount_notes" rows="3"></textarea></label></div></div></template>
+<template id="material-template"><div class="dynamic-row material-row"><input type="hidden" name="material_index"><div class="dynamic-row-title"><b>宣传资料</b><button type="button" class="link-btn danger-text" data-remove-row>移除</button></div><div class="form-grid"><label>资料名称<input data-name="material_title"></label><label>资料类型<select data-name="material_type">{% for option in product_material_types %}<option>{{ option }}</option>{% endfor %}</select></label><label>上传文件<input type="file" data-name="material_file" accept=".png,.jpg,.jpeg,.webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip"></label></div><label>外部学习链接<input type="url" data-name="material_url" placeholder="https://"></label></div></template>
+<template id="custom-template"><div class="dynamic-row custom-row"><input type="hidden" name="custom_index"><div class="dynamic-row-title"><b>自定义字段</b><button type="button" class="link-btn danger-text" data-remove-row>移除</button></div><div class="form-grid"><label>字段名称<input data-name="custom_name"></label><label>字段类型<select data-name="custom_type">{% for option in custom_field_types %}<option>{{ option }}</option>{% endfor %}</select></label><label>是否必填<select data-name="custom_required"><option value="0">否</option><option value="1">是</option></select></label><label>显示顺序<input type="number" min="0" data-name="custom_sort_order"></label></div><label>字段内容<textarea data-name="custom_value" rows="3"></textarea></label><div class="form-grid"><label>选项内容<input data-name="custom_options" placeholder="单选/多选时用逗号分隔"></label><label>字段说明<input data-name="custom_help"></label></div></div></template>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const singleFileLimit = 50 * 1024 * 1024;
+  const totalFileLimit = 200 * 1024 * 1024;
+  const counters = {version: 1000, material: 1000, custom: 1000};
+  function addRow(type) {
+    const template = document.getElementById(`${type}-template`);
+    const target = document.getElementById(`${type}-rows`);
+    if (!template || !target) return;
+    const index = counters[type]++;
+    const fragment = template.content.cloneNode(true);
+    const row = fragment.querySelector('.dynamic-row');
+    row.querySelector(`input[name="${type}_index"]`).value = index;
+    row.querySelectorAll('[data-name]').forEach((field) => {
+      field.name = `${field.dataset.name}_${index}`;
+      if (field.dataset.name.endsWith('sort_order')) field.value = target.children.length;
+    });
+    target.appendChild(fragment);
+  }
+  document.addEventListener('click', (event) => {
+    const add = event.target.closest('[data-add-row]');
+    if (add) addRow(add.dataset.addRow);
+    const remove = event.target.closest('[data-remove-row]');
+    if (remove) remove.closest('.dynamic-row')?.remove();
+  });
+  if (!document.querySelector('#version-rows .dynamic-row')) addRow('version');
+  if (!document.querySelector('#material-rows .dynamic-row')) addRow('material');
+  const productForm = document.getElementById('product-form');
+  productForm?.addEventListener('submit', (event) => {
+    const files = [...productForm.querySelectorAll('input[type="file"]')].flatMap((input) => [...input.files]);
+    const oversized = files.find((file) => file.size > singleFileLimit);
+    if (oversized) {
+      event.preventDefault();
+      alert(`“${oversized.name}”超过50MB，请压缩后重新上传。`);
+      return;
+    }
+    const totalBytes = files.reduce((sum, file) => sum + file.size, 0);
+    if (totalBytes > totalFileLimit) {
+      event.preventDefault();
+      alert('本次上传的全部文件合计超过200MB，请减少附件或分次添加。');
+    }
+  });
+})();
+</script>
+{% endblock %}

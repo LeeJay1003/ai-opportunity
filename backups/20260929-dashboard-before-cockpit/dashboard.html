@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="dashboard-page">
+<section class="dashboard-hero" aria-labelledby="dashboard-title">
+  <div class="dashboard-hero-fallback" aria-hidden="true"></div>
+  <div class="dashboard-hero-content">
+    <div>
+      <div class="eyebrow"><span aria-hidden="true"></span>{{ week }} 经营视图</div>
+      <h1 id="dashboard-title">AI 商机经营工作台</h1>
+      <p>掌握商机规模、填报完成度与最新推进情况。</p>
+    </div>
+    <a class="btn primary dashboard-hero-action" href="{{ url_for('opportunity_new') }}">＋ 新建商机</a>
+  </div>
+</section>
+<div class="stats-grid">
+  <div class="stat"><div class="stat-top"><span>有效商机总数</span><i>↗ 实时</i></div><strong>{{ stats.total or 0 }}</strong><em>个</em></div>
+  <div class="stat"><div class="stat-top"><span>预计金额</span><i>↗ 汇总</i></div><strong>{{ '%.1f'|format((stats.amount or 0)/10000) }}</strong><em>万元</em></div>
+  <div class="stat"><div class="stat-top"><span>本周新增商机</span><i>↗ 本周</i></div><strong>{{ new_this_week.total or 0 }}</strong><em>个 · {{ '%.1f'|format((new_this_week.amount or 0)/10000) }}万元</em></div>
+  <div class="stat"><div class="stat-top"><span>跟进中 / 已签约</span><i>↗ 进度</i></div><strong>{{ stats.active or 0 }} / {{ stats.signed or 0 }}</strong><em>个</em></div>
+</div>
+{% if g.user.role == 'city' %}
+<section class="panel district-overview" aria-labelledby="district-overview-title">
+  <div class="panel-head district-overview-head">
+    <div><div class="eyebrow">REGIONAL OPPORTUNITY MAP</div><h2 id="district-overview-title">各区县商机规模</h2><span>展示当前有效商机数量与预计金额，不含暂缓和失效商机</span></div>
+    <div class="overview-total"><span>全市有效商机</span><strong>{{ stats.total or 0 }}</strong><em>个 · {{ '%.1f'|format((stats.amount or 0)/10000) }} 万元</em></div>
+  </div>
+  <div class="district-visual-grid">
+    <div class="district-count-panel" aria-label="各区县商机数量分布图">
+      <div class="donut-card">
+        <div class="donut-chart" data-dashboard-donut="count" role="img" aria-label="各区县商机数量占比"></div>
+        <div><b>商机数量占比</b><span>当前有效商机区域分布</span></div>
+      </div>
+    </div>
+    <div class="district-amount-panel">
+      <div class="chart-title"><div><b>各区县预计金额</b><span>横向对比有效商机金额规模</span></div><em>单位：万元</em></div>
+      <div class="amount-bars" data-dashboard-bars role="img" aria-label="各区县预计金额横向条形图"></div>
+    </div>
+  </div>
+  <script type="application/json" id="org-overview-data">{{ org_overview|tojson }}</script>
+</section>
+<section class="panel"><div class="panel-head"><div><h2>各区县跟进完成情况</h2><span>已签约、暂缓和失效商机均不纳入每周应更新范围</span></div></div><div class="table-wrap"><table class="mobile-cards"><thead><tr><th>区县/中心</th><th>有效商机</th><th>本周应更新</th><th>本周已更新</th><th>更新完成率</th><th>连续两周未更新</th><th>预计金额</th></tr></thead><tbody>{% for row in org_stats %}<tr class="{{ 'key-account-row' if row.name=='战客中心' else '' }}"><td data-label="区县/中心"><b>{{ row.name }}</b></td><td data-label="有效商机">{{ row.total }}</td><td data-label="本周应更新">{{ row.followup_total }}</td><td data-label="本周已更新">{{ row.updated }}</td><td data-label="更新完成率">{% if row.followup_total %}{% set completion_rate = row.updated*100/row.followup_total %}<span class="completion-bar {{ 'complete' if completion_rate>=100 else ('warning' if completion_rate<60 else 'progress') }}"><i style="width:{{ completion_rate|round }}%"></i></span>{{ '%.0f'|format(completion_rate) }}%{% elif row.total %}<span class="no-data-rate">无需更新</span>{% else %}<span class="no-data-rate">暂无商机</span>{% endif %}</td><td data-label="连续两周未更新"><span class="{{ 'warning-text' if row.stale else '' }}">{{ row.stale }}</span></td><td data-label="预计金额">{{ '%.1f'|format(row.amount/10000) }} 万</td></tr>{% endfor %}</tbody></table></div></section>
+{% endif %}
+<section class="panel stale-panel"><div class="panel-head"><div><h2>连续两周未更新的重点商机</h2><span>按预计金额优先显示，提醒及时跟进</span></div><a href="{{ url_for('opportunities') }}">进入台账 →</a></div>{% if stale_rows %}<div class="table-wrap"><table class="mobile-cards"><thead><tr><th>商机</th><th>区县/网格</th><th>预计金额</th><th>最近填报周</th><th>操作</th></tr></thead><tbody>{% for row in stale_rows %}<tr class="stale-row"><td data-label="商机"><a class="table-title" href="{{ url_for('opportunity_detail', opportunity_id=row.id) }}">{{ row.title }}</a><small>{{ row.customer_name }}</small></td><td data-label="区县/网格">{{ row.organization_name }} · {{ row.grid_name or '未分配' }}</td><td data-label="预计金额">{{ '%.1f'|format(row.amount/10000) }} 万</td><td data-label="最近填报周">{{ row.latest_week or '从未填报' }}</td><td data-label="操作"><a class="btn small" href="{{ url_for('weekly_new', opportunity_id=row.id) }}">立即跟进</a></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="followup-complete"><span>✓</span><div><b>暂无连续两周未更新商机</b><small>当前权限范围内跟进节奏正常</small></div></div>{% endif %}</section>
+<section class="panel"><div class="panel-head"><h2>最近更新</h2><a href="{{ url_for('opportunities') }}">查看全部 →</a></div>
+  {% if recent %}<div class="table-wrap"><table><thead><tr><th>商机</th><th>区县</th><th>网格</th><th>阶段</th><th>金额</th><th>状态</th></tr></thead><tbody>{% for row in recent %}<tr><td><a class="table-title" href="{{ url_for('opportunity_detail', opportunity_id=row.id) }}">{{ row.title }}</a><small>{{ row.customer_name }} · {{ row.code }}</small></td><td>{{ row.organization_name }}</td><td>{{ row.grid_name or '未分配网格' }}</td><td><span class="tag blue">{{ row.stage }}</span></td><td>{{ '%.1f'|format(row.amount/10000) }}万</td><td><span class="tag">{{ row.status }}</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty">还没有商机，点击“新建商机”开始录入。</div>{% endif %}
+</section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='dashboard-charts.js', v='20260928screen1') }}" defer></script>{% endblock %}

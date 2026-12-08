@@ -1,0 +1,20 @@
+{
+  "stage": "stage1",
+  "lang": "zh",
+  "primary_language": "zh-CN",
+  "template_options": {
+    "schema_version": 1,
+    "phase": "template",
+    "lang": "zh",
+    "default_mode": "free_design",
+    "explicit_workspace_roots": []
+  },
+  "recommend": { "canvas": "ppt169" },
+  "audience": { "value": "需要快速了解平台用途与功能的内部同事和管理人员" },
+  "communication_intent": { "value": "在一页内介绍商机从录入、每周跟进、拜访反馈到市公司督办的完整工作流程，并说明分级权限、追溯与知识支撑能力" },
+  "audience_outcome": { "value": "听众能在短时间内看懂平台解决什么问题、日常如何使用，以及市公司、区县、网格分别能做什么" },
+  "core_message": { "value": "平台把分散的AI商机信息和持续跟进集中到同一工作台，并提供分级管理与过程追溯" },
+  "delivery_context": { "value": "以汇报时投屏讲解为主，同时作为会后可独立阅读的单页介绍" },
+  "artifact_afterlife": { "value": "用于内部介绍平台功能，可作为后续汇报材料中的单页复用" },
+  "content_divergence": { "value": "重新组织上一版内容，突出具体功能和使用流程；不添加未经验证的成效数字" }
+}

@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+{% set selected_kind = request.form.get('account_kind', account_kind_value if account else ('city' if g.user.role=='city' else 'branch')) %}
+{% set selected_org = request.form.get('organization_id', account.organization_id if account else (g.user.organization_id if g.user.role!='city' else '')) %}
+{% set selected_grid = request.form.get('grid_id', account.grid_id if account and account.grid_id else '') %}
+<div class="page-head"><div><div class="eyebrow">ACCOUNT PERMISSIONS</div><h1>{{ '编辑账号' if is_edit else '新建账号' }}</h1><p>账号权限决定可查看和管理的数据范围。</p></div><a class="btn" href="{{ url_for('users') }}">返回账号管理</a></div>
+<section class="panel form-panel wide-form">
+  <form method="post" id="account-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-grid">
+      <label>登录账号<input name="username" autocomplete="off" required minlength="3" value="{{ request.form.get('username', account.username if account else '') }}" placeholder="网格管理员请填写11位手机号"></label>
+      <label>账号姓名<input name="display_name" required value="{{ request.form.get('display_name', account.display_name if account else '') }}" placeholder="姓名或岗位名称"></label>
+      <label>账号权限
+        {% if is_edit and account.id == g.user.id %}
+        <input type="hidden" name="account_kind" value="{{ selected_kind }}"><input value="{{ '市公司管理员' if selected_kind=='city' else ('区县管理员' if selected_kind=='branch' else '网格管理员') }}" disabled><small>为避免失去管理权限，不能修改自己的权限范围。</small>
+        {% else %}
+        <select name="account_kind" id="account-kind" required>
+          {% if g.user.role=='city' %}<option value="city" {% if selected_kind=='city' %}selected{% endif %}>市公司管理员</option>{% endif %}
+          <option value="branch" {% if selected_kind=='branch' %}selected{% endif %}>区县管理员</option>
+          <option value="grid" {% if selected_kind=='grid' %}selected{% endif %}>网格管理员</option>
+        </select>
+        {% endif %}
+      </label>
+      <label id="organization-field">所属区县
+        {% if g.user.role=='city' and not (is_edit and account.id == g.user.id) %}
+        <select name="organization_id" id="organization-select"><option value="">请选择区县/中心</option>{% for org in orgs %}<option value="{{ org.id }}" {% if selected_org|string==org.id|string %}selected{% endif %}>{{ org.name }}</option>{% endfor %}</select>
+        {% else %}<input value="{{ account.organization_name if account else g.user.organization_name }}" disabled><input type="hidden" name="organization_id" value="{{ selected_org }}">{% endif %}
+      </label>
+      <label id="grid-field">所属网格<select name="grid_id" id="grid-select"><option value="">请选择网格</option>{% for grid in grids %}<option value="{{ grid.id }}" data-org="{{ grid.organization_id }}" {% if selected_grid|string==grid.id|string %}selected{% endif %}>{{ grid.organization_name }} · {{ grid.name }}</option>{% endfor %}</select></label>
+      <div></div>
+      <label>{{ '设置新密码（不修改请留空）' if is_edit else '初始密码' }}<input type="password" name="password" {% if not is_edit %}required{% endif %} autocomplete="new-password" placeholder="至少12位，包含字母和数字"></label>
+      <label>{{ '确认新密码' if is_edit else '确认初始密码' }}<input type="password" name="confirm_password" {% if not is_edit %}required{% endif %} autocomplete="new-password"></label>
+    </div>
+    <label class="check-row"><input type="checkbox" name="must_change_password" value="1" {% if not is_edit or request.form.get('must_change_password') %}checked{% endif %}><span>设置密码后，要求该账号下次登录时立即修改密码</span></label>
+    <div class="permission-note"><b>权限说明</b><span>市公司管理员可查看全市数据并管理全部账号；区县管理员可查看本区县数据并管理本区县账号；网格管理员仅能查看本综合网格数据。</span></div>
+    <div class="form-actions"><a class="btn" href="{{ url_for('users') }}">取消</a><button class="btn primary">{{ '保存修改' if is_edit else '创建账号' }}</button></div>
+  </form>
+</section>
+<script>
+(() => {
+  const kind = document.getElementById('account-kind');
+  const org = document.getElementById('organization-select');
+  const orgField = document.getElementById('organization-field');
+  const gridField = document.getElementById('grid-field');
+  const grid = document.getElementById('grid-select');
+  const refresh = () => {
+    const value = kind ? kind.value : '{{ selected_kind }}';
+    orgField.hidden = value === 'city';
+    gridField.hidden = value !== 'grid';
+    if (grid) {
+      const orgId = org ? org.value : '{{ selected_org }}';
+      [...grid.options].forEach(option => { if (option.value) option.hidden = Boolean(orgId) && option.dataset.org !== String(orgId); });
+      if (grid.selectedOptions[0] && grid.selectedOptions[0].hidden) grid.value = '';
+    }
+  };
+  if (kind) kind.addEventListener('change', refresh);
+  if (org) org.addEventListener('change', refresh);
+  refresh();
+})();
+</script>
+{% endblock %}

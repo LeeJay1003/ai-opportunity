@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}支撑协同 · AI商机管理平台{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="/support/embedded.css?v=20261127-2">
+<div id="support-workbench" class="support-workbench">
+  <nav class="desk-tabs" aria-label="支撑协同子导航">
+    <a class="btn" href="#apply" data-view="apply" hidden>提交支撑需求</a>
+    <a class="btn" href="#mine" data-view="mine" hidden>我的工单</a>
+    <a class="btn" href="#dispatch" data-view="dispatch" hidden>后台调度</a>
+    <a class="btn" href="#people" data-view="people" hidden>支撑人员库</a>
+    <a class="btn" href="#accounts" data-view="accounts" hidden>账号管理</a>
+  </nav>
+  <div id="view"><div class="page-head"><div><div class="eyebrow">SUPPORT WORKBENCH</div><h1>支撑协同</h1><p>正在加载工作台…</p></div></div></div>
+  <p id="toast" role="status" aria-live="polite"></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/support/app.js?v=20261203-apply" defer></script>{% endblock %}

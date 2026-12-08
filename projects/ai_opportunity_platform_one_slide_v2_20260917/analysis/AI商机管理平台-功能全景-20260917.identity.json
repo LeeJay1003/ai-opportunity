@@ -1,0 +1,141 @@
+{
+  "source": "/Users/lee/Documents/Codex/2026-08-27/2026-ai-3-pdca/projects/ai_opportunity_platform_one_slide_v2_20260917/sources/AI商机管理平台-功能全景-20260917.pptx",
+  "slide_count": 1,
+  "canvas": {
+    "width_px": 1280,
+    "height_px": 720,
+    "aspect": 1.7778
+  },
+  "theme": {
+    "palette": {
+      "background": "#FFFFFF",
+      "background_alt": "#E8E8E8",
+      "text": "#000000",
+      "text_alt": "#0E2841",
+      "hyperlink": "#467886",
+      "accent1": "#156082",
+      "accent2": "#E97132",
+      "accent3": "#196B24",
+      "accent4": "#0F9ED5",
+      "accent5": "#A02B93",
+      "accent6": "#4EA72E",
+      "primary": "#156082"
+    },
+    "fonts": {
+      "title": {
+        "latin": "Calibri Light",
+        "ea": "Calibri Light",
+        "cs": "Calibri Light"
+      },
+      "body": {
+        "latin": "Calibri",
+        "ea": "Calibri",
+        "cs": "Calibri"
+      }
+    },
+    "sizes": {
+      "title": 44.0,
+      "body": 28.0,
+      "body_levels": [
+        28.0,
+        24.0,
+        20.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0,
+        18.0
+      ]
+    }
+  },
+  "observed": {
+    "fonts": {
+      "latin": [
+        {
+          "value": "PingFang SC",
+          "count": 58
+        }
+      ],
+      "ea": [
+        {
+          "value": "PingFang SC",
+          "count": 58
+        }
+      ]
+    },
+    "sizes_pt": [
+      {
+        "value": 13.5,
+        "count": 14,
+        "chars": 148
+      },
+      {
+        "value": 16.5,
+        "count": 1,
+        "chars": 30
+      },
+      {
+        "value": 21.75,
+        "count": 4,
+        "chars": 16
+      },
+      {
+        "value": 17.25,
+        "count": 3,
+        "chars": 16
+      },
+      {
+        "value": 15.75,
+        "count": 1,
+        "chars": 10
+      },
+      {
+        "value": 15.0,
+        "count": 4,
+        "chars": 8
+      },
+      {
+        "value": 36.75,
+        "count": 1,
+        "chars": 8
+      },
+      {
+        "value": 14.25,
+        "count": 1,
+        "chars": 7
+      }
+    ],
+    "colors": [
+      {
+        "value": "#CCDAED",
+        "count": 30
+      },
+      {
+        "value": "#4DD4EA",
+        "count": 20
+      },
+      {
+        "value": "#FFFFFF",
+        "count": 12
+      },
+      {
+        "value": "#0A1C34",
+        "count": 5
+      },
+      {
+        "value": "#31516F",
+        "count": 3
+      },
+      {
+        "value": "#132B49",
+        "count": 1
+      },
+      {
+        "value": "#328CF2",
+        "count": 1
+      }
+    ]
+  },
+  "layout_sizes_pt": []
+}

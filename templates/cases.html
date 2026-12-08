@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block title %}优秀案例展示 - AI商机管理平台{% endblock %}
+{% block content %}
+<div class="page-head case-library-head">
+  <div>
+    <div class="eyebrow">EXCELLENT AI CASES</div>
+    <h1>优秀案例展示</h1>
+    <p>按行业、关键技术和应用区域沉淀可复用的AI实践经验。</p>
+  </div>
+  <div class="actions">
+    {% if g.user.role=='city' %}<a class="btn" href="{{ url_for('cases_export') }}">导出案例</a>{% endif %}
+    <a class="btn primary" href="{{ url_for('case_new') }}">＋ 新建案例</a>
+  </div>
+</div>
+
+<div class="stats-grid compact-stats case-library-stats">
+  <div class="stat"><span>案例总数</span><strong>{{ stats.total or 0 }}</strong><em>项</em></div>
+  <div class="stat"><span>已发布</span><strong>{{ stats.published or 0 }}</strong><em>项</em></div>
+  <div class="stat"><span>案例总金额</span><strong>{{ '%.1f'|format((stats.amount or 0)/10000) }}</strong><em>万元</em></div>
+</div>
+
+<form class="filters panel case-library-filters" method="get">
+  <input name="q" value="{{ request.args.get('q','') }}" placeholder="搜索案例、技术或关键词">
+  <select name="industry"><option value="">全部行业</option>{% for row in industries %}<option {% if request.args.get('industry')==row.industry %}selected{% endif %}>{{ row.industry }}</option>{% endfor %}</select>
+  <select name="ai_scene"><option value="">全部AI场景</option>{% for row in scenes %}<option {% if request.args.get('ai_scene')==row.ai_scene %}selected{% endif %}>{{ row.ai_scene }}</option>{% endfor %}</select>
+  <select name="region"><option value="">全部案例区域</option>{% for row in regions %}<option {% if request.args.get('region')==row.region %}selected{% endif %}>{{ row.region }}</option>{% endfor %}</select>
+  {% if g.user.role=='city' %}<select name="status"><option value="">全部状态</option>{% for v in case_statuses %}<option {% if request.args.get('status')==v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>{% endif %}
+  <button class="btn primary" type="submit">筛选案例</button>
+  <a class="btn" href="{{ url_for('cases') }}">重置</a>
+</form>
+
+<div class="case-library-grid">
+  {% for item in cases %}
+  <article class="case-library-card">
+    <a class="case-library-cover" href="{{ url_for('case_detail', case_id=item.id) }}">
+      {% if item.cover_image %}<img src="{{ url_for('protected_upload', filename=item.cover_image) }}" alt="{{ item.title }}缩略图" loading="lazy">{% else %}<span class="cover-symbol">AI</span>{% endif %}
+      <span class="case-cover-shade" aria-hidden="true"></span>
+      <span class="case-region-badge">{{ item.region or item.organization_name }}</span>
+      {% if item.status!='已发布' %}<span class="tag cover-status warn">{{ item.status }}</span>{% endif %}
+    </a>
+    <div class="case-library-body">
+      <div class="case-library-kicker"><span>{{ item.industry or '综合行业' }}</span><span>{{ item.ai_scene or 'AI综合应用' }}</span></div>
+      <h2><a href="{{ url_for('case_detail', case_id=item.id) }}">{{ item.title }}</a></h2>
+      <p>{{ item.introduction|truncate(104) }}</p>
+      <div class="case-tech-list" aria-label="关键技术">
+        {% for technology in (item.key_technologies or '').replace('，', ',').split(',')[:4] %}{% if technology.strip() %}<span>{{ technology.strip() }}</span>{% endif %}{% endfor %}
+        {% if not item.key_technologies %}<span>AI应用</span>{% endif %}
+      </div>
+      <div class="case-library-foot">
+        <span>{{ ('%.1f 万元'|format(item.amount/10000)) if item.amount else '金额待补充' }}</span>
+        <a href="{{ url_for('case_detail', case_id=item.id) }}">查看详情 <b aria-hidden="true">→</b></a>
+      </div>
+    </div>
+  </article>
+  {% else %}
+  <div class="panel empty resource-empty">没有找到符合条件的案例。</div>
+  {% endfor %}
+</div>
+
+{% if total_rows %}
+<div class="pagination case-library-pagination">
+  <span class="pagination-summary">共 {{ total_rows }} 项 · 第 {{ page }}/{{ total_pages }} 页</span>
+  <div class="pagination-pages">
+    {% if page > 1 %}<a class="page-link" href="{{ url_for('cases', page=page-1, **pagination_args) }}">上一页</a>{% endif %}
+    {% if page_start > 1 %}<a class="page-link" href="{{ url_for('cases', page=1, **pagination_args) }}">1</a>{% if page_start > 2 %}<span class="page-ellipsis">…</span>{% endif %}{% endif %}
+    {% for number in range(page_start, page_end + 1) %}<a class="page-link {{ 'active' if number==page else '' }}" href="{{ url_for('cases', page=number, **pagination_args) }}" {% if number==page %}aria-current="page"{% endif %}>{{ number }}</a>{% endfor %}
+    {% if page_end < total_pages %}{% if page_end < total_pages - 1 %}<span class="page-ellipsis">…</span>{% endif %}<a class="page-link" href="{{ url_for('cases', page=total_pages, **pagination_args) }}">{{ total_pages }}</a>{% endif %}
+    {% if page < total_pages %}<a class="page-link" href="{{ url_for('cases', page=page+1, **pagination_args) }}">下一页</a>{% endif %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

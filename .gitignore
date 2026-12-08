@@ -1,0 +1,42 @@
+# ===== 本地开发环境（绝不提交）=====
+.venv/
+.env.local
+localdata/
+*.pyc
+__pycache__/
+.Python
+*.egg-info/
+
+# macOS
+.DS_Store
+._*
+
+# ===== 数据与密钥（绝不提交）=====
+*.db
+*.db-shm
+*.db-wal
+*.db.init.lock
+*.sqlite
+*.sqlite3
+.env
+*.pem
+*.key
+id_rsa*
+*.p12
+*.pfx
+
+# ===== 运行时产物 =====
+logs/
+*.log
+tmp/
+.cache/
+
+# ===== 渲染中间产物 / 临时工作区 =====
+# 这些是历史生成的大体积图片和视频，不是源码
+work/
+.slide-build/
+.chart-data-*/
+
+# ===== 打包产物 =====
+*.tar.gz
+*.zip

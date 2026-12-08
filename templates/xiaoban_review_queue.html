@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}晓伴部署审核 · AI商机管理平台{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>晓伴部署审核</h1><p>仅审核本地部署确认；部署方案上传后直接计入看板。</p></div>
+  <a class="btn" href="{{ url_for('xiaoban') }}">返回晓伴政企版</a>
+</div>
+<section class="panel">
+  <div class="panel-head"><h2>待审核申请</h2><span class="tag warn">共 {{ pending|length }} 条</span></div>
+  <div class="table-wrap"><table class="mobile-cards">
+    <thead><tr><th>商机名称</th><th>所属区县</th><th>实际部署日期</th><th>提交人</th><th>提交时间</th><th>操作</th></tr></thead>
+    <tbody>
+      {% for row in pending %}
+      <tr><td data-label="商机名称">{{ row.title }}</td><td data-label="所属区县">{{ row.organization_name }}</td>
+        <td data-label="实际部署日期">{{ row.deployed_on }}</td><td data-label="提交人">{{ row.submitter or '已注销账号' }}</td>
+        <td data-label="提交时间">{{ row.submitted_at|cn_datetime }}</td><td data-label="操作"><a class="btn primary small" href="{{ url_for('opportunity_detail', opportunity_id=row.opportunity_id, _anchor='xiaoban-local-deployment') }}">查看并审核</a></td></tr>
+      {% else %}<tr><td colspan="6" class="empty">暂无待审核的部署申请。</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endblock %}

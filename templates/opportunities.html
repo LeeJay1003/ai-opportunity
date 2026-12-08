@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% macro deployment_button(row) %}
+  {% if '晓伴' in row.title %}
+  <div class="row-actions" style="flex-wrap:wrap">
+    <a class="btn primary small" href="{{ url_for('opportunity_detail', opportunity_id=row.id, _anchor='xiaoban-deployment') }}">{{ '修改部署方案' if row.deployment_plan_path else '上传部署方案' }} <span aria-hidden="true">›</span></a>
+    <a class="btn small" href="{{ url_for('opportunity_detail', opportunity_id=row.id, _anchor='xiaoban-local-deployment') }}">本地化部署审核 <span aria-hidden="true">›</span></a>
+    {% if row.deployment_plan_path %}<span class="tag success">已上传方案</span>{% endif %}
+  </div>
+  {% endif %}
+{% endmacro %}
+{% block title %}{{ '晓伴本周未更新商机' if missing_only else '晓伴政企版' if is_xiaoban else '商机台账' }} · AI商机管理平台{% endblock %}
+{% block content %}
+{% if is_xiaoban %}<link rel="stylesheet" href="{{ url_for('static', filename='xiaoban.css', v='20261203-anchor') }}">{% endif %}
+{% if missing_only %}
+<div class="page-head"><div><h1>本周未更新商机明细</h1><p>晓伴政企版 · 仅显示当前账号权限范围内的商机</p></div><a class="btn" href="{{ url_for('xiaoban', _anchor='opportunity-ledger', **ledger_query_args) }}">返回有效商机台账</a></div>
+{% else %}
+<div class="page-head"><div><div class="eyebrow">{{ 'XIAOBAN BUSINESS EDITION' if is_xiaoban else 'OPPORTUNITY PIPELINE' }}</div><h1>{{ '晓伴政企版' if is_xiaoban else '商机台账' }}</h1><p>{% if is_xiaoban %}近期重点调度 · 名称包含“晓伴”的商机自动同步{% else %}{% if g.user.role=='city' %}查看全市商机与每周更新状态{% elif g.user.grid_id %}仅显示 {{ g.user.grid_name }} 的商机{% else %}显示本区县全部网格商机{% endif %}{% endif %}</p></div><div class="actions">{% if xiaoban_pending_reviews is not none %}<a class="btn primary" href="{{ url_for('xiaoban_review_queue') }}">部署审核（待审 {{ xiaoban_pending_reviews }} 条）</a>{% endif %}{% if is_xiaoban %}<a class="btn" href="#inactive-filters">查看暂缓与失效商机</a>{% endif %}{% if not is_xiaoban and (g.user.role=='city' or not g.user.grid_id) %}<a class="btn" href="{{ url_for('opportunity_recycle') }}">回收站</a>{% endif %}<a class="btn primary" href="{{ url_for('opportunity_new') }}">＋ 新建商机</a></div></div>
+{% if is_xiaoban %}
+{% if config.get('XIAOBAN_MATERIAL_FOLDER') %}{% include 'xiaoban_product.html' %}{% endif %}
+<section id="xiaoban-overview" class="panel xiaoban-overview" aria-label="晓伴政企版全市调度统计">
+  {% set summary = xiaoban_overview[1] %}
+  <div class="panel-head"><div><h2>区县重点调度概览</h2><span>全市汇总（各区县可见） · {{ week }}</span></div><div class="row-actions" style="flex-wrap:wrap">{% if xiaoban_district_report_access %}<a class="btn primary small" href="{{ url_for('xiaoban_district_reports') }}">{{ '查看区县周进展' if g.user.role=='city' else '填写区县周进展' }}</a>{% endif %}<span class="tag">自动同步商机台账</span></div></div>
+  <div class="xiaoban-metrics">
+    <div><span>有效晓伴商机</span><strong>{{ summary.total }}<small>个</small></strong><p>含跟进中、已签约等有效状态</p></div>
+    <div><span>本周新增</span><strong>{{ summary.new_this_week }}<small>个</small></strong><p>按本周新录入时间统计</p></div>
+    <div class="xiaoban-risk"><span>本周未更新</span><strong>{{ summary.missing }}<small>个</small></strong><p>已签约商机无需每周更新</p></div>
+    <div><span>已拜访</span><strong>{{ summary.visited }}<small>个</small></strong><p>有拜访反馈或周进展记录</p></div>
+    <div><span>已出具方案</span><strong>{{ summary.planned }}<small>个</small></strong><p>已上传部署方案文件</p></div>
+    <div><span>已本地化部署</span><strong>{{ summary.deployed }}<small>个</small></strong><p>已标记完成本地部署</p></div>
+  </div>
+  <div class="table-wrap"><table class="xiaoban-org-table"><thead><tr><th>区县 / 中心</th><th>有效商机个数</th><th>本周新增</th><th>本周未更新</th><th>已拜访</th><th>已出具方案</th><th>已本地化部署</th></tr></thead><tbody>
+    {% for row in xiaoban_overview[0] %}<tr data-organization="{{ row.code }}"><th scope="row">{{ row.name }}</th><td>{{ row.total }}</td><td><span class="tag {{ 'success' if row.new_this_week else 'neutral' }}">{{ row.new_this_week }}</span></td><td><span class="tag {{ 'warn' if row.missing else 'neutral' }}">{{ row.missing }}</span></td><td>{{ row.visited }}</td><td>{{ row.planned }}</td><td>{{ row.deployed }}</td></tr>{% endfor %}
+    <tr class="xiaoban-total"><th scope="row">全市合计</th><td>{{ summary.total }}</td><td>{{ summary.new_this_week }}</td><td>{{ summary.missing }}</td><td>{{ summary.visited }}</td><td>{{ summary.planned }}</td><td>{{ summary.deployed }}</td></tr>
+  </tbody></table></div>
+  <p class="xiaoban-scope-note">统计仅包含名称含“晓伴”的有效商机，排除暂缓、失效及已删除记录。以下明细{% if g.user.role=='city' %}展示全市商机{% elif g.user.grid_id %}仅展示 {{ g.user.grid_name }} 商机{% else %}仅展示 {{ g.user.organization_name }} 商机{% endif %}。</p>
+</section>
+{% endif %}
+{% endif %}
+{% if not is_xiaoban or missing_only %}
+<section id="weekly-followup-board" class="panel weekly-board">
+  <div class="panel-head">
+    <div><h2>{{ '本周未更新商机' if is_xiaoban else '每周商机跟进看板' }}</h2><span>{{ week }} · 已签约、暂缓和失效商机及已完成本地部署的晓伴商机均无需填报</span></div>
+    <span class="tag {{ 'neutral' if not weekly_stats.total else ('success' if weekly_stats.total==weekly_stats.updated else 'warn') }}">{{ '暂无需更新商机' if not weekly_stats.total else ('全部完成' if weekly_stats.total==weekly_stats.updated else '仍有待更新') }}</span>
+  </div>
+  {% set total = weekly_stats.total or 0 %}
+  {% set updated = weekly_stats.updated or 0 %}
+  {% set missing = total - updated %}
+  {% if not is_xiaoban %}<div class="followup-stats">
+    <div><span>本周应更新</span><strong>{{ total }}</strong><small>条需跟进商机</small></div>
+    <div><span>已更新</span><strong class="success-text">{{ updated }}</strong><small>条已完成填报</small></div>
+    <div><span>未更新</span><strong class="warning-text">{{ missing }}</strong><small>条等待跟进</small></div>
+    <div><span>更新率</span><strong>{{ ('%.0f%%'|format(updated * 100 / total)) if total else '—' }}</strong><small>{{ '本周完成进度' if total else '暂无需更新商机' }}</small></div>
+  </div>
+  {% endif %}<div class="followup-title"><b>本周未更新商机明细</b><span>{% if is_xiaoban %}共 {{ missing_total_rows }} 条{% else %}请相关区县及时补充本周推进情况{% endif %}</span></div>
+  <form class="filters missing-filters" data-partial-ledger method="get" action="{{ url_for(followup_endpoint, _anchor='weekly-followup-board') }}" aria-label="本周未更新商机筛选">
+    {% for key, value in ledger_query_args.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}{% for key, value in inactive_query_args.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <input name="missing_q" aria-label="搜索未更新商机" value="{{ request.args.get('missing_q','') }}" placeholder="搜索商机、客户或编号">
+    <select name="missing_stage" aria-label="未更新商机阶段"><option value="">全部阶段</option>{% for v in stages %}<option {% if request.args.get('missing_stage')==v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+    <select name="missing_status" aria-label="未更新商机状态"><option value="">全部状态</option>{% for v in statuses if v not in ['暂缓','失效','已签约'] %}<option {% if request.args.get('missing_status')==v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>
+    {% if g.user.role=='city' %}<select name="missing_org" aria-label="未更新商机区县或中心"><option value="">全部区县/中心</option>{% for o in orgs %}<option value="{{ o.code }}" {% if request.args.get('missing_org')==o.code %}selected{% endif %}>{{ o.name }}</option>{% endfor %}</select>{% endif %}
+    {% if not g.user.grid_id %}<select name="missing_grid" aria-label="未更新商机网格"><option value="">全部网格</option>{% for grid in grids %}<option value="{{ grid.id }}" {% if request.args.get('missing_grid')|int==grid.id %}selected{% endif %}>{{ grid.organization_name }} · {{ grid.name }}</option>{% endfor %}</select>{% endif %}
+    {% if not xiaoban_full_list %}<select name="missing_per_page" aria-label="未更新明细每页显示数量">{% for size in page_size_options %}<option value="{{ size }}" {% if missing_per_page==size %}selected{% endif %}>每页 {{ size }} 条</option>{% endfor %}</select>{% endif %}
+    <button class="btn" type="submit">筛选未更新明细</button>
+    <a class="btn" href="{{ url_for(followup_endpoint, _anchor='weekly-followup-board', **missing_reset_args) }}">重置</a>
+  </form>
+  {% if missing_updates %}
+  <div class="table-wrap"><table class="mobile-cards"><thead><tr><th>商机信息</th><th>区县/中心</th><th>所属网格</th><th>负责人</th><th>阶段</th><th>状态</th><th>操作</th></tr></thead><tbody>
+    {% for row in missing_updates %}<tr class="{{ 'stale-row' if row.stale_two_weeks else '' }}"><td data-label="商机"><a class="table-title" href="{{ url_for('opportunity_detail', opportunity_id=row.id) }}">{{ row.title }}</a><small>{{ row.customer_name }} · {{ row.code }}</small>{% if not is_xiaoban %}{{ deployment_button(row) }}{% endif %}{% if row.stale_two_weeks %}<span class="stale-alert">连续两周未更新</span>{% endif %}</td><td data-label="区县/中心"><span class="organization-pill">{{ row.organization_name }}</span></td><td data-label="所属网格">{{ row.grid_name or '未分配网格' }}</td><td data-label="负责人">{{ row.owner_name }}</td><td data-label="阶段"><span class="tag stage-tag {{ stage_class(row.stage) }}">{{ row.stage }}</span></td><td data-label="状态"><span class="tag status-tag {{ status_class(row.status) }}">{{ row.status }}</span></td><td data-label="操作"><div class="row-actions"><a class="btn small js-quick-entry" href="{{ url_for('weekly_new', opportunity_id=row.id) }}">填报每周进展</a><a class="btn small js-quick-entry" href="{{ url_for('visit_new', opportunity_id=row.id) }}">拜访情况记录</a></div></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if not xiaoban_full_list %}<nav class="pagination" data-partial-ledger aria-label="本周未更新商机分页">
+    <span class="pagination-summary">共 {{ missing_total_rows }} 条 · 第 {{ missing_page }}/{{ missing_total_pages }} 页</span>
+    <div class="pagination-pages">
+      {% if missing_page > 1 %}<a class="page-link" href="{{ url_for(followup_endpoint, missing_page=missing_page-1, _anchor='weekly-followup-board', **missing_pagination_args) }}">上一页</a>{% endif %}
+      {% if missing_page_start > 1 %}<a class="page-link" href="{{ url_for(followup_endpoint, missing_page=1, _anchor='weekly-followup-board', **missing_pagination_args) }}">1</a>{% if missing_page_start > 2 %}<span class="page-ellipsis">…</span>{% endif %}{% endif %}
+      {% for number in range(missing_page_start, missing_page_end + 1) %}<a class="page-link {{ 'active' if number==missing_page else '' }}" href="{{ url_for(followup_endpoint, missing_page=number, _anchor='weekly-followup-board', **missing_pagination_args) }}" {% if number==missing_page %}aria-current="page"{% endif %}>{{ number }}</a>{% endfor %}
+      {% if missing_page_end < missing_total_pages %}{% if missing_page_end < missing_total_pages - 1 %}<span class="page-ellipsis">…</span>{% endif %}<a class="page-link" href="{{ url_for(followup_endpoint, missing_page=missing_total_pages, _anchor='weekly-followup-board', **missing_pagination_args) }}">{{ missing_total_pages }}</a>{% endif %}
+      {% if missing_page < missing_total_pages %}<a class="page-link" href="{{ url_for(followup_endpoint, missing_page=missing_page+1, _anchor='weekly-followup-board', **missing_pagination_args) }}">下一页</a>{% endif %}
+    </div>
+  </nav>{% endif %}
+  {% elif missing %}
+  <div class="empty">暂无符合筛选条件的未更新商机，可调整条件或点击“重置”。</div>
+  {% elif total %}
+  <div class="followup-complete"><span>✓</span><div><b>本周商机均已完成更新</b><small>当前权限范围内没有待更新商机</small></div></div>
+  {% else %}
+  <div class="empty">当前权限范围内暂无需要填报每周进展的商机。</div>
+  {% endif %}
+</section>
+{% endif %}
+{% if not missing_only %}
+<form id="ledger-filters" class="filters" data-partial-ledger method="get" action="{{ url_for(ledger_endpoint, _anchor='opportunity-ledger') }}">{% for key, value in missing_query_args.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}{% for key, value in inactive_query_args.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}<input name="q" value="{{ request.args.get('q','') }}" placeholder="搜索商机、客户或编号"><select name="stage"><option value="">全部阶段</option>{% for v in stages %}<option {% if request.args.get('stage')==v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select><select name="status"><option value="">全部有效状态</option>{% for v in statuses if v not in ['暂缓','失效'] %}<option {% if request.args.get('status')==v %}selected{% endif %}>{{ v }}</option>{% endfor %}</select>{% if g.user.role=='city' %}<select name="org"><option value="">全部单位</option>{% for o in orgs %}<option value="{{ o.code }}" {% if request.args.get('org')==o.code %}selected{% endif %}>{{ o.name }}</option>{% endfor %}</select>{% endif %}{% if not g.user.grid_id %}<select name="grid"><option value="">全部网格</option>{% for grid in grids %}<option value="{{ grid.id }}" {% if request.args.get('grid')|int==grid.id %}selected{% endif %}>{{ grid.organization_name }} · {{ grid.name }}</option>{% endfor %}</select>{% endif %}{% if not xiaoban_full_list %}<select name="per_page" aria-label="每页显示数量">{% for size in page_size_options %}<option value="{{ size }}" {% if per_page==size %}selected{% endif %}>每页 {{ size }} 条</option>{% endfor %}</select>{% endif %}<button class="btn">筛选</button><button class="btn" type="submit" formaction="{{ url_for(export_endpoint) }}">导出有效商机</button></form>
+<section id="opportunity-ledger" class="panel ledger-panel">
+  <div class="panel-head"><div><h2>有效商机台账</h2><span>{{ '自动同步名称包含“晓伴”的有效商机；详情和进展与原台账共用' if is_xiaoban else '仅展示正常推进和已签约商机，暂缓及失效商机已移至页面底部' }}</span></div>{% if is_xiaoban %}<div class="row-actions"><a class="btn primary small" href="{{ url_for('xiaoban_missing', **ledger_query_args) }}">查看本周未更新商机明细</a><span class="tag">共 {{ total_rows }} 条{% if xiaoban_full_list %} · 全量展示{% endif %}</span></div>{% endif %}</div>
+  <div class="table-wrap"><table class="mobile-cards">
+    <thead><tr><th>商机信息</th><th>所属区县</th><th>所属网格</th><th>阶段</th><th>金额</th><th>本周</th><th>状态</th><th>快捷操作</th></tr></thead>
+    <tbody>
+      {% for row in opportunities %}
+      <tr class="{{ 'stale-row' if row.stale_two_weeks else '' }}">
+        <td data-label="商机">
+          <a class="table-title" href="{{ url_for('opportunity_detail', opportunity_id=row.id) }}">{{ row.title }}</a>
+          <small>{{ row.customer_name }} · {{ row.code }}</small>
+          {{ deployment_button(row) }}
+          {% if row.stale_two_weeks %}<span class="stale-alert">连续两周未更新</span>{% endif %}
+        </td>
+        <td data-label="所属区县">{{ row.organization_name }}</td>
+        <td data-label="所属网格">{{ row.grid_name or '未分配网格' }}</td>
+        <td data-label="阶段"><span class="tag stage-tag {{ stage_class(row.stage) }}">{{ row.stage }}</span></td>
+        <td data-label="金额">{{ '%.1f'|format(row.amount/10000) }}万</td>
+        <td data-label="本周">
+          {% if row.status=='已签约' or deployed_xiaoban(row) %}<span class="tag neutral">无需更新</span>{% else %}<span class="tag {{ 'success' if row.updated_this_week else 'warn' }}">{{ '已更新' if row.updated_this_week else '待更新' }}</span>{% endif %}
+        </td>
+        <td data-label="状态"><span class="tag status-tag {{ status_class(row.status) }}">{{ row.status }}</span>{% if is_xiaoban and row.local_deployed %} <span class="tag success">已完成本地部署</span>{% endif %}</td>
+        <td data-label="快捷操作"><div class="row-actions">{% if row.status!='已签约' %}{% if deployed_xiaoban(row) %}<span class="tag neutral">无需周更</span>{% else %}<a class="btn small js-quick-entry" href="{{ url_for('weekly_new', opportunity_id=row.id) }}">填报每周进展</a>{% endif %}<a class="btn small js-quick-entry" href="{{ url_for('visit_new', opportunity_id=row.id) }}">拜访情况记录</a>{% else %}<span class="tag neutral">无需跟进</span>{% endif %}</div></td>
+      </tr>
+      {% else %}<tr><td colspan="8" class="empty">暂无符合条件的商机</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+{% if total_rows and not xiaoban_full_list %}<div class="pagination"><span class="pagination-summary">共 {{ total_rows }} 条 · 第 {{ page }}/{{ total_pages }} 页</span><div class="pagination-pages">{% if page > 1 %}<a class="page-link" href="{{ url_for(ledger_endpoint, page=page-1, _anchor='opportunity-ledger', **pagination_args) }}">上一页</a>{% endif %}{% if page_start > 1 %}<a class="page-link" href="{{ url_for(ledger_endpoint, page=1, _anchor='opportunity-ledger', **pagination_args) }}">1</a>{% if page_start > 2 %}<span class="page-ellipsis">…</span>{% endif %}{% endif %}{% for number in range(page_start, page_end + 1) %}<a class="page-link {{ 'active' if number==page else '' }}" href="{{ url_for(ledger_endpoint, page=number, _anchor='opportunity-ledger', **pagination_args) }}" {% if number==page %}aria-current="page"{% endif %}>{{ number }}</a>{% endfor %}{% if page_end < total_pages %}{% if page_end < total_pages - 1 %}<span class="page-ellipsis">…</span>{% endif %}<a class="page-link" href="{{ url_for(ledger_endpoint, page=total_pages, _anchor='opportunity-ledger', **pagination_args) }}">{{ total_pages }}</a>{% endif %}{% if page < total_pages %}<a class="page-link" href="{{ url_for(ledger_endpoint, page=page+1, _anchor='opportunity-ledger', **pagination_args) }}">下一页</a>{% endif %}</div></div>{% endif %}</section>
+
+<form id="inactive-filters" class="filters inactive-filters" data-partial-ledger method="get" action="{{ url_for(ledger_endpoint, _anchor='inactive-opportunity-list') }}">{% for key, value in missing_query_args.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}{% for key, value in ledger_query_args.items() %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}<input name="inactive_q" value="{{ request.args.get('inactive_q','') }}" placeholder="搜索暂缓或失效商机"><select name="inactive_status"><option value="">全部非活跃状态</option><option value="暂缓" {% if request.args.get('inactive_status')=='暂缓' %}selected{% endif %}>暂缓</option><option value="失效" {% if request.args.get('inactive_status')=='失效' %}selected{% endif %}>失效</option></select>{% if g.user.role=='city' %}<select name="inactive_org"><option value="">全部单位</option>{% for o in orgs %}<option value="{{ o.code }}" {% if request.args.get('inactive_org')==o.code %}selected{% endif %}>{{ o.name }}</option>{% endfor %}</select>{% endif %}{% if not g.user.grid_id %}<select name="inactive_grid"><option value="">全部网格</option>{% for grid in grids %}<option value="{{ grid.id }}" {% if request.args.get('inactive_grid')|int==grid.id %}selected{% endif %}>{{ grid.organization_name }} · {{ grid.name }}</option>{% endfor %}</select>{% endif %}{% if not is_xiaoban %}<select name="inactive_per_page" aria-label="暂缓与失效商机每页显示数量">{% for size in page_size_options %}<option value="{{ size }}" {% if inactive_per_page==size %}selected{% endif %}>每页 {{ size }} 条</option>{% endfor %}</select>{% endif %}<button class="btn">筛选</button><a class="btn" href="{{ url_for(ledger_endpoint, _anchor='inactive-opportunity-list', **inactive_reset_args) }}">重置</a></form>
+<section id="inactive-opportunity-list" class="panel inactive-panel">
+  <div class="panel-head"><div><h2>暂缓与失效商机</h2><span>单独留存，不纳入有效商机数量、金额及每周更新统计</span></div><span class="tag neutral">共 {{ inactive_total_rows }} 条{% if is_xiaoban %} · 全量展示{% endif %}</span></div>
+  <div class="table-wrap"><table class="mobile-cards"><thead><tr><th>商机信息</th><th>所属区县</th><th>所属网格</th><th>阶段</th><th>金额</th><th>状态</th><th>说明</th><th>操作</th></tr></thead><tbody>
+    {% for row in inactive_opportunities %}<tr class="{{ 'paused-row' if row.status=='暂缓' else 'invalid-row' }}"><td data-label="商机"><a class="table-title" href="{{ url_for('opportunity_detail', opportunity_id=row.id) }}">{{ row.title }}</a><small>{{ row.customer_name }} · {{ row.code }}</small>{% if not is_xiaoban %}{{ deployment_button(row) }}{% endif %}<span class="{{ 'paused-alert' if row.status=='暂缓' else 'invalid-alert' }}">{{ row.status }} · 无需每周更新</span></td><td data-label="所属区县">{{ row.organization_name }}</td><td data-label="所属网格">{{ row.grid_name or '未分配网格' }}</td><td data-label="阶段"><span class="tag stage-tag {{ stage_class(row.stage) }}">{{ row.stage }}</span></td><td data-label="金额">{{ '%.1f'|format(row.amount/10000) }}万</td><td data-label="状态"><span class="tag status-tag {{ status_class(row.status) }}">{{ row.status }}</span></td><td data-label="说明">{{ row.invalid_reason if row.status=='失效' and row.invalid_reason else ('暂缓推进' if row.status=='暂缓' else '未填写失效原因') }}</td><td data-label="操作"><div class="row-actions"><a class="btn small" href="{{ url_for('opportunity_detail', opportunity_id=row.id) }}">查看详情</a><a class="btn small" href="{{ url_for('opportunity_edit', opportunity_id=row.id) }}">编辑商机</a></div></td></tr>{% else %}<tr><td colspan="8" class="empty">暂无暂缓或失效商机</td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if inactive_total_rows and not is_xiaoban %}<div class="pagination"><span class="pagination-summary">共 {{ inactive_total_rows }} 条 · 第 {{ inactive_page }}/{{ inactive_total_pages }} 页</span><div class="pagination-pages">{% if inactive_page > 1 %}<a class="page-link" href="{{ url_for(ledger_endpoint, inactive_page=inactive_page-1, _anchor='inactive-opportunity-list', **inactive_pagination_args) }}">上一页</a>{% endif %}{% if inactive_page_start > 1 %}<a class="page-link" href="{{ url_for(ledger_endpoint, inactive_page=1, _anchor='inactive-opportunity-list', **inactive_pagination_args) }}">1</a>{% if inactive_page_start > 2 %}<span class="page-ellipsis">…</span>{% endif %}{% endif %}{% for number in range(inactive_page_start, inactive_page_end + 1) %}<a class="page-link {{ 'active' if number==inactive_page else '' }}" href="{{ url_for(ledger_endpoint, inactive_page=number, _anchor='inactive-opportunity-list', **inactive_pagination_args) }}" {% if number==inactive_page %}aria-current="page"{% endif %}>{{ number }}</a>{% endfor %}{% if inactive_page_end < inactive_total_pages %}{% if inactive_page_end < inactive_total_pages - 1 %}<span class="page-ellipsis">…</span>{% endif %}<a class="page-link" href="{{ url_for(ledger_endpoint, inactive_page=inactive_total_pages, _anchor='inactive-opportunity-list', **inactive_pagination_args) }}">{{ inactive_total_pages }}</a>{% endif %}{% if inactive_page < inactive_total_pages %}<a class="page-link" href="{{ url_for(ledger_endpoint, inactive_page=inactive_page+1, _anchor='inactive-opportunity-list', **inactive_pagination_args) }}">下一页</a>{% endif %}</div></div>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

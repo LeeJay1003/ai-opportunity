@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} - AI标准产品{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><div class="eyebrow">{{ product.organization_name }} · AI STANDARD PRODUCT</div><h1>{{ product.name }}</h1><p>{{ product.tagline or '标准产品学习资料' }}</p></div>
+  {% if can_edit %}<a class="btn primary" href="{{ url_for('product_edit', product_id=product.id) }}">编辑产品</a>{% endif %}
+</div>
+<div class="product-detail-grid">
+  <section class="panel product-summary-card">
+    <div class="case-hero product-hero">{% if product.cover_image %}<img src="{{ url_for('protected_upload', filename=product.cover_image) }}" alt="{{ product.name }}">{% else %}<span>AI PRODUCT</span>{% endif %}</div>
+    <div class="panel-head"><h2>产品概况</h2><span>更新于 {{ product.updated_at[:10] }}</span></div>
+    <dl class="details">
+      <div><dt>产品提供单位</dt><dd>{{ product.provider_unit or '—' }}</dd></div>
+      <div><dt>支撑单位</dt><dd>{{ product.support_unit or '—' }}</dd></div>
+      <div><dt>产品负责人</dt><dd>{{ product.product_owner or '—' }} {{ product.owner_phone or '' }}</dd></div>
+      <div><dt>支撑联系人</dt><dd>{{ product.support_contact or '—' }} {{ product.support_phone or '' }}</dd></div>
+      <div><dt>服务时间</dt><dd>{{ product.service_hours or '—' }}</dd></div>
+      <div><dt>录入信息</dt><dd>{{ product.creator }} · {{ product.organization_name }}</dd></div>
+    </dl>
+    {% if product.tags %}<div class="chip-list product-tags">{% for tag in product.tags.replace('，',',').split(',') %}{% if tag.strip() %}<span>{{ tag.strip() }}</span>{% endif %}{% endfor %}</div>{% endif %}
+  </section>
+  <section class="panel narrative product-narrative">
+    <h2>产品介绍</h2><p class="preline">{{ product.description }}</p>
+    <h3>核心功能</h3><p class="preline">{{ product.core_features or '未填写' }}</p>
+    <h3>主要优势</h3><p class="preline">{{ product.advantages or '未填写' }}</p>
+    <h3>适用行业</h3><p class="preline">{{ product.industries or '未填写' }}</p>
+    <h3>适用客户类型</h3><p class="preline">{{ product.customer_types or '未填写' }}</p>
+    <h3>典型应用场景</h3><p class="preline">{{ product.scenarios or '未填写' }}</p>
+    <h3>解决的主要问题</h3><p class="preline">{{ product.pain_points or '未填写' }}</p>
+  </section>
+</div>
+<section class="panel">
+  <div class="panel-head"><h2>版本价格</h2><span>{{ versions|length }} 个版本</span></div>
+  <div class="price-version-grid">{% for version in versions %}<article class="price-version-card"><div class="price-version-head"><b>{{ version.version_name }}</b><span>{{ version.billing_model or '计费方式待补充' }}</span></div><strong>¥{{ '%.2f'|format(version.standard_price or 0) }}</strong><small>{{ version.price_unit or '价格单位待补充' }}</small><dl><div><dt>可选增购项</dt><dd>{{ version.add_ons or '—' }}</dd></div><div><dt>最低起订要求</dt><dd>{{ version.minimum_order or '—' }}</dd></div><div><dt>优惠或折扣</dt><dd>{{ version.discount_notes or '—' }}</dd></div><div><dt>价格更新时间</dt><dd>{{ version.price_updated_at or '—' }}</dd></div></dl></article>{% else %}<div class="empty resource-empty">暂未填写版本价格</div>{% endfor %}</div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>产品宣传资料</h2><span>{{ materials|length }} 份</span></div>
+  <div class="material-grid">{% for material in materials %}<article class="material-card"><span class="material-icon" aria-hidden="true">{{ '↗' if material.external_url else '↓' }}</span><div><b>{{ material.title }}</b><small>{{ material.material_type }}</small></div>{% if material.external_url %}<a class="btn small" href="{{ material.external_url }}" target="_blank" rel="noopener noreferrer">打开链接</a>{% elif material.file_path %}<a class="btn small" href="{{ url_for('protected_upload', filename=material.file_path, download=1) }}">下载资料</a>{% endif %}</article>{% else %}<div class="empty resource-empty">暂未上传宣传资料</div>{% endfor %}</div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2>支撑信息</h2><span>售前协同</span></div>
+  <div class="support-grid"><div><b>售前支撑申请方式</b><p class="preline">{{ product.presales_process or '未填写' }}</p></div><div><b>支撑联系方式</b><p>{{ product.support_contact or '—' }}{% if product.support_phone %}<br>{{ product.support_phone }}{% endif %}</p></div></div>
+</section>
+{% if custom_fields %}<section class="panel"><div class="panel-head"><h2>更多产品信息</h2><span>{{ custom_fields|length }} 项</span></div><dl class="custom-field-display">{% for field in custom_fields %}<div><dt>{{ field.field_name }}{% if field.is_required %}<em>*</em>{% endif %}</dt><dd>{% if field.field_type=='网址' and field.field_value %}<a href="{{ field.field_value }}" target="_blank" rel="noopener noreferrer">{{ field.field_value }}</a>{% else %}<span class="preline">{{ field.field_value or '—' }}</span>{% endif %}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}</dd></div>{% endfor %}</dl></section>{% endif %}
+{% if g.user.role=='city' %}<form method="post" action="{{ url_for('product_delete', product_id=product.id) }}" class="danger-zone" onsubmit="return confirm('确认删除这个产品及其价格、资料和自定义字段？')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn danger">删除产品</button></form>{% endif %}
+{% endblock %}

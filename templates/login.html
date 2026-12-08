@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}登录 · AI商机管理平台{% endblock %}
+{% block content %}
+<div class="login-page login-page-v2" data-login-page>
+  <div class="login-scene" aria-hidden="true">
+    <div class="login-grid"></div>
+    <div class="login-particles" data-login-particles></div>
+    <span class="login-orbit orbit-one"></span>
+    <span class="login-orbit orbit-two"></span>
+  </div>
+
+  <section class="login-intro login-intro-v2" aria-labelledby="login-heading">
+    <div class="login-intro-copy">
+      <div class="eyebrow"><i></i> AI OPPORTUNITY PLATFORM</div>
+      <h1 id="login-heading">让每一次<span>AI商机推进</span><br>都清晰可见</h1>
+      <p>聚合七个区县、战客中心及各网格的商机、周进展和拜访反馈，形成可追踪、可协同、可复盘的经营视图。</p>
+      <div class="login-points" aria-label="平台核心能力">
+        <span><b aria-hidden="true">✓</b> 商机周报留痕</span>
+        <span><b aria-hidden="true">⌘</b> 市县网格三级权限</span>
+        <span><b aria-hidden="true">◇</b> 支撑协同透明</span>
+      </div>
+    </div>
+    <img class="login-mascot" src="{{ url_for('static', filename='branding/ai-opportunity-mascot.png', v='20260930login1') }}" alt="" data-login-mascot>
+    <div class="login-landmark-caption" aria-hidden="true"><span>常州城市地标</span><i></i><span>AI经营网络</span></div>
+  </section>
+
+  <section class="login-card login-card-v2" data-login-card aria-labelledby="login-title">
+    <div class="login-card-brand">
+      <span class="login-logo" aria-hidden="true">AI</span>
+      <div><b>AI商机管理平台</b><small>让经营进度清晰可见</small></div>
+    </div>
+    <div class="login-card-heading">
+      <span class="login-card-kicker">WELCOME BACK</span>
+      <h2 id="login-title">账号登录</h2>
+      <p>区县账号使用管理员账号，网格长使用手机号登录</p>
+    </div>
+    <form method="post" class="form-stack login-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="login-username">账号</label>
+      <div class="login-input-wrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 8a7 7 0 0 0-14 0"/></svg>
+        <input id="login-username" name="username" autocomplete="username" placeholder="请输入账号或手机号" required autofocus>
+      </div>
+      <label for="login-password">密码</label>
+      <div class="login-input-wrap">
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2M6 10h12v10H6z"/></svg>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="请输入登录密码" required>
+        <button class="password-toggle" type="button" data-password-toggle aria-label="显示密码" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+        </button>
+      </div>
+      <button class="btn primary full login-submit" type="submit"><span>登录平台</span><b aria-hidden="true">→</b></button>
+    </form>
+    <div class="login-security-note"><span aria-hidden="true">⌾</span><small>仅限授权人员使用 · 连续登录失败10次，账号将锁定10分钟</small></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='login.js', v='20260930login1') }}" defer></script>{% endblock %}

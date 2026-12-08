@@ -1,0 +1,37 @@
+.support-workbench [hidden]{display:none!important}
+.support-workbench .desk-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.support-workbench .desk-tabs a[aria-current=page]{background:var(--blue,#165dff);color:white;border-color:transparent}
+.support-workbench .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,300px);gap:16px;align-items:start}
+.support-workbench .panel{margin-bottom:14px;padding:17px 20px}
+.support-workbench .section-sub{color:var(--muted);font-size:13px;margin:4px 0 13px}
+.support-workbench .fields,.support-workbench .details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.support-workbench .wide{grid-column:1/-1}.support-workbench .field{display:grid;gap:5px}
+.support-workbench .field input,.support-workbench .field select,.support-workbench .field textarea{width:100%;min-width:0}
+.support-workbench .desk-application .panel-head{border-bottom:1px solid #e8eff9;padding-bottom:12px}
+.support-workbench .desk-application .panel-head h2{font-size:17px}
+.support-workbench .desk-region{background:#f5f9ff;border:1px solid #dce7f8;border-radius:10px;margin:0 0 16px;padding:13px 15px;gap:8px 16px}
+.support-workbench .desk-region label{font-size:13px;font-weight:650;color:#274568}
+.support-workbench .desk-region select{appearance:none;min-height:44px;padding:9px 36px 9px 12px;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23536e96' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.support-workbench .desk-region select:disabled{background-color:#edf2fa;color:#607391;cursor:not-allowed}
+.support-workbench .desk-region .section-sub{margin:1px 0 0;font-size:12px}
+.support-workbench textarea{min-height:75px}.support-workbench .req{color:#ad2945}
+.support-workbench fieldset{border:1px solid #dce7f8;border-radius:8px;padding:10px 12px;margin:0}
+.support-workbench .choice{display:inline-flex;align-items:center;gap:6px;margin:3px 13px 3px 0}
+.support-workbench .choice input{width:auto}
+.support-workbench .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.support-workbench .queues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.support-workbench .queue{background:#fff;border:1px solid #dce7f8;border-radius:12px;padding:12px 15px}
+.support-workbench .queue b{display:block;font-size:24px;color:#165dff}
+.support-workbench .ticket{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #e8eff9;gap:10px}
+.support-workbench .ticket:last-child{border-bottom:0}.support-workbench .ticket small,.support-workbench .steps small{display:block;color:var(--muted)}
+.support-workbench .desk-ledger{min-width:680px}.support-workbench .desk-ledger small{display:block;color:var(--muted);margin-top:3px}
+.support-workbench .state{display:inline-block;border-radius:99px;background:#eaf3ff;color:#1a52a7;padding:3px 9px;font-size:12px}
+.support-workbench .rule{border-top:1px solid #e8eff9;margin-top:14px;padding-top:12px}
+.support-workbench .details dd{margin-left:0;overflow-wrap:anywhere;white-space:pre-wrap}.support-workbench .details dt{color:var(--muted)}
+.support-workbench .steps{padding-left:0;list-style:none}.support-workbench .steps li{display:flex;gap:10px;margin-bottom:12px}
+.support-workbench .steps i{font-style:normal;color:#165dff}
+.support-workbench dialog{border:1px solid #dce7f8;border-radius:12px;padding:22px}
+.support-workbench dialog::backdrop{background:#15365e80}
+.support-workbench #toast:empty{display:none}.support-workbench #toast{position:fixed;bottom:16px;right:16px;background:#16385d;color:#fff;padding:10px 14px;border-radius:9px;z-index:20}
+@media(max-width:850px){.support-workbench .layout{grid-template-columns:1fr}}
+@media(max-width:620px){.support-workbench .fields,.support-workbench .details{grid-template-columns:1fr}.support-workbench .queues{grid-template-columns:repeat(2,1fr)}.support-workbench .panel{padding:14px}}

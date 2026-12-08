@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="page-head"><div><div class="eyebrow">DATA RECOVERY</div><h1>商机回收站</h1><p>市公司可恢复全市商机，区县管理员仅可恢复本区县商机。</p></div><a class="btn" href="{{ url_for('opportunities') }}">返回商机台账</a></div>
+<form class="filters" method="get"><input name="q" value="{{ request.args.get('q','') }}" placeholder="搜索商机、客户或编号">{% if g.user.role=='city' %}<select name="org"><option value="">全部区县/中心</option>{% for o in orgs %}<option value="{{ o.code }}" {% if request.args.get('org')==o.code %}selected{% endif %}>{{ o.name }}</option>{% endfor %}</select>{% endif %}<button class="btn">筛选</button><a class="btn" href="{{ url_for('opportunity_recycle') }}">重置</a></form>
+<section class="panel ledger-panel"><div class="table-wrap"><table class="mobile-cards"><thead><tr><th>商机</th><th>区县/网格</th><th>删除时间</th><th>操作人</th><th>操作</th></tr></thead><tbody>
+{% for row in opportunities %}<tr><td data-label="商机"><b>{{ row.title }}</b><small>{{ row.customer_name }} · {{ row.code }}</small></td><td data-label="区县/网格">{{ row.organization_name }} · {{ row.grid_name or '未分配' }}</td><td data-label="删除时间">{{ row.deleted_at_local }}</td><td data-label="操作人">{{ row.deleted_by_name or '系统' }}</td><td data-label="操作"><form method="post" action="{{ url_for('opportunity_restore', opportunity_id=row.id) }}" onsubmit="return confirm('确认恢复该商机及其所有进展记录？')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn primary small">恢复</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="empty">回收站为空</td></tr>{% endfor %}
+</tbody></table></div>
+{% if total_pages>1 %}<nav class="pagination"><span>共 {{ total_rows }} 条 · 第 {{ page }}/{{ total_pages }} 页</span><div>{% if page>1 %}<a class="page-link" href="{{ url_for('opportunity_recycle', page=page-1, q=request.args.get('q',''), org=request.args.get('org','')) }}">上一页</a>{% endif %}{% if page<total_pages %}<a class="page-link" href="{{ url_for('opportunity_recycle', page=page+1, q=request.args.get('q',''), org=request.args.get('org','')) }}">下一页</a>{% endif %}</div></nav>{% endif %}
+</section>
+{% endblock %}

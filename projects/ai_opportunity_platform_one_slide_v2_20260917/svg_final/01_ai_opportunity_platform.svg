@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" data-pptx-page-role="content" font-family="Microsoft YaHei, Arial, sans-serif">
+  <rect id="page-background" data-pptx-role="background" x="0" y="0" width="1280" height="720" fill="#FFFFFF" />
+
+  <g id="page-heading" data-pptx-bounds="64 42 1152 140">
+    <rect x="66" y="46" width="7" height="59" rx="3" fill="#0B63E5" />
+    <text x="91" y="96" font-size="54" font-weight="bold" fill="#14213A">AI商机管理平台</text>
+    <text x="92" y="149" font-size="30" fill="#66758D">从商机建档到跟进督办，形成清晰、可追溯的工作闭环</text>
+    <rect x="1041" y="51" width="175" height="39" rx="19" fill="#EAF4FF" />
+    <text x="1128" y="77" text-anchor="middle" font-size="18" font-weight="bold" fill="#0849AD">一站式协同管理</text>
+  </g>
+
+  <g id="opportunity-workflow" data-pptx-bounds="64 201 1152 314">
+    <text x="67" y="229" font-size="18" font-weight="bold" fill="#0849AD">业务主流程</text>
+    <line x1="168" y1="287" x2="1049" y2="287" stroke="#0B63E5" stroke-width="5" />
+    <line x1="1049" y1="287" x2="1191" y2="287" stroke="#D7E3F2" stroke-width="5" />
+
+    <g id="step-create">
+      <circle cx="170" cy="287" r="39" fill="#0B63E5" />
+      
+  <g transform="translate(148, 265) scale(1.83333)" fill="#FFFFFF">
+    <path d="M12 2l.117 .007a1 1 0 0 1 .876 .876l.007 .117v4l.005 .15a2 2 0 0 0 1.838 1.844l.157 .006h4l.117 .007a1 1 0 0 1 .876 .876l.007 .117v9a3 3 0 0 1 -2.824 2.995l-.176 .005h-10a3 3 0 0 1 -2.995 -2.824l-.005 -.176v-14a3 3 0 0 1 2.824 -2.995l.176 -.005zm3 14h-6a1 1 0 0 0 0 2h6a1 1 0 0 0 0 -2m0 -4h-6a1 1 0 0 0 0 2h6a1 1 0 0 0 0 -2m-5 -4h-1a1 1 0 1 0 0 2h1a1 1 0 0 0 0 -2" />
+    <path d="M19 7h-4l-.001 -4.001z" />
+  </g>
+      <text x="66" y="374" font-size="31" font-weight="bold" fill="#14213A">01  商机建档</text>
+      <text fill="#66758D" font-size="20" x="66" y="414">客户需求、金额、阶段</text><text fill="#66758D" font-size="20" x="66" y="446">区县、网格、支撑单位</text></g>
+
+    <g id="step-weekly">
+      <circle cx="459" cy="287" r="39" fill="#0B63E5" />
+      
+  <g transform="translate(437, 265) scale(1.83333)" fill="#FFFFFF">
+    <path d="M16 2c.183 0 .355 .05 .502 .135l.033 .02c.28 .177 .465 .49 .465 .845v1h1a3 3 0 0 1 2.995 2.824l.005 .176v12a3 3 0 0 1 -2.824 2.995l-.176 .005h-12a3 3 0 0 1 -2.995 -2.824l-.005 -.176v-12a3 3 0 0 1 2.824 -2.995l.176 -.005h1v-1a1 1 0 0 1 .514 -.874l.093 -.046l.066 -.025l.1 -.029l.107 -.019l.12 -.007q .083 0 .161 .013l.122 .029l.04 .012l.06 .023c.328 .135 .568 .44 .61 .806l.007 .117v1h6v-1a1 1 0 0 1 1 -1m3 7h-14v9.625c0 .705 .386 1.286 .883 1.366l.117 .009h12c.513 0 .936 -.53 .993 -1.215l.007 -.16z" />
+    <path d="M9.015 13a1 1 0 0 1 -1 1a1.001 1.001 0 1 1 -.005 -2c.557 0 1.005 .448 1.005 1" />
+    <path d="M13.015 13a1 1 0 0 1 -1 1a1.001 1.001 0 1 1 -.005 -2c.557 0 1.005 .448 1.005 1" />
+    <path d="M17.02 13a1 1 0 0 1 -1 1a1.001 1.001 0 1 1 -.005 -2c.557 0 1.005 .448 1.005 1" />
+    <path d="M12.02 15a1 1 0 0 1 0 2a1.001 1.001 0 1 1 -.005 -2z" />
+    <path d="M9.015 16a1 1 0 0 1 -1 1a1.001 1.001 0 1 1 -.005 -2c.557 0 1.005 .448 1.005 1" />
+  </g>
+      <text x="355" y="374" font-size="31" font-weight="bold" fill="#14213A">02  每周进展</text>
+      <text fill="#66758D" font-size="20" x="355" y="414">本周进展、下周计划</text><text fill="#66758D" font-size="20" x="355" y="446">风险与市公司协调事项</text></g>
+
+    <g id="step-visit">
+      <circle cx="748" cy="287" r="39" fill="#0B63E5" />
+      
+  <g transform="translate(726, 265) scale(1.83333)" fill="#FFFFFF">
+    <path d="M20.901 14.995l-.044 -.006a.4 .4 0 0 1 -.102 -.02l-.045 -.012l-.048 -.017l-.045 -.016l-.043 -.02l-.045 -.022l-.04 -.024l-.044 -.026l-.043 -.032l-.036 -.027a1 1 0 0 1 -.073 -.066l-2.707 -2.707h-6.586a2 2 0 0 1 -2 -2v-6a2 2 0 0 1 2 -2h9a2 2 0 0 1 2 2v10a1 1 0 0 1 -.076 .383l-.02 .043l-.022 .045l-.024 .04l-.026 .044l-.032 .043l-.027 .036a1 1 0 0 1 -.578 .347l-.052 .008l-.044 .006a1 1 0 0 1 -.198 0" />
+    <path d="M7 8.999v1.001a4 4 0 0 0 4 4h4v3a2 2 0 0 1 -2 2h-6.586l-2.707 2.707c-.63 .63 -1.707 .184 -1.707 -.707v-10a2 2 0 0 1 2 -2z" />
+  </g>
+      <text x="644" y="374" font-size="31" font-weight="bold" fill="#14213A">03  拜访反馈</text>
+      <text fill="#66758D" font-size="20" x="644" y="414">拜访对象与客户反馈</text><text fill="#66758D" font-size="20" x="644" y="446">成果和下一步行动</text></g>
+
+    <g id="step-analysis">
+      <circle cx="1037" cy="287" r="39" fill="#0B63E5" />
+      
+  <g transform="translate(1015, 265) scale(1.83333)" fill="#FFFFFF">
+    <path d="M17.997 4.17a3 3 0 0 1 2.003 2.83v12a3 3 0 0 1 -3 3h-10a3 3 0 0 1 -3 -3v-12a3 3 0 0 1 2.003 -2.83a4 4 0 0 0 3.997 3.83h4a4 4 0 0 0 3.98 -3.597zm-8.997 6.83a1 1 0 0 0 -1 1v5a1 1 0 0 0 2 0v-5a1 1 0 0 0 -1 -1m3 4a1 1 0 0 0 -1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0 -1 -1m3 -2a1 1 0 0 0 -1 1v3a1 1 0 0 0 2 0v-3a1 1 0 0 0 -1 -1m-1 -11a2 2 0 1 1 0 4h-4a2 2 0 1 1 0 -4z" />
+  </g>
+      <text x="933" y="374" font-size="31" font-weight="bold" fill="#14213A">04  督办分析</text>
+      <text fill="#66758D" font-size="20" x="933" y="414">新增、未更新明细</text><text fill="#66758D" font-size="20" x="933" y="446">两周预警与区县对比</text></g>
+    <line x1="66" y1="493" x2="1214" y2="493" stroke="#D7E3F2" stroke-width="2" />
+  </g>
+
+  <g id="support-permissions" data-pptx-bounds="64 529 353 145">
+    
+  <g transform="translate(66, 541) scale(1.41667)" fill="#14B8D4">
+    <path d="M11.998 2l.118 .007l.059 .008l.061 .013l.111 .034a.993 .993 0 0 1 .217 .112l.104 .082l.255 .218a11 11 0 0 0 7.189 2.537l.342 -.01a1 1 0 0 1 1.005 .717a13 13 0 0 1 -9.208 16.25a1 1 0 0 1 -.502 0a13 13 0 0 1 -9.209 -16.25a1 1 0 0 1 1.005 -.717a11 11 0 0 0 7.531 -2.527l.263 -.225l.096 -.075a.993 .993 0 0 1 .217 -.112l.112 -.034a.97 .97 0 0 1 .119 -.021l.115 -.007zm3.71 7.293a1 1 0 0 0 -1.415 0l-3.293 3.292l-1.293 -1.292l-.094 -.083a1 1 0 0 0 -1.32 1.497l2 2l.094 .083a1 1 0 0 0 1.32 -.083l4 -4l.083 -.094a1 1 0 0 0 -.083 -1.32z" />
+  </g>
+    <text x="110" y="567" font-size="24" font-weight="bold" fill="#14213A">分级权限</text>
+    <text fill="#66758D" font-size="19" x="66" y="610">市公司看全局；区县看本区县；</text><text fill="#66758D" font-size="19" x="66" y="640">网格只看本网格</text></g>
+
+  <g id="support-traceability" data-pptx-bounds="440 529 355 145">
+    <line x1="442" y1="538" x2="442" y2="655" stroke="#D7E3F2" stroke-width="2" />
+    
+  <g transform="translate(464, 541) scale(1.41667)" fill="#14B8D4">
+    <path d="M12 2l.117 .007a1 1 0 0 1 .876 .876l.007 .117v4l.005 .15a2 2 0 0 0 1.838 1.844l.157 .006h4l.117 .007a1 1 0 0 1 .876 .876l.007 .117v9a3 3 0 0 1 -2.824 2.995l-.176 .005h-10a3 3 0 0 1 -2.995 -2.824l-.005 -.176v-14a3 3 0 0 1 2.824 -2.995l.176 -.005zm2 15h-4a1 1 0 0 0 0 2h4a1 1 0 0 0 0 -2m-2 -7a1 1 0 0 0 -1 1v1h-1a1 1 0 0 0 0 2h1v1a1 1 0 0 0 2 0v-1h1a1 1 0 0 0 0 -2h-1v-1a1 1 0 0 0 -1 -1" />
+    <path d="M19 7h-4l-.001 -4.001z" />
+  </g>
+    <text x="508" y="567" font-size="24" font-weight="bold" fill="#14213A">过程可追溯</text>
+    <text fill="#66758D" font-size="19" x="464" y="610">历史版本、回收站与商机导出</text><text fill="#66758D" font-size="19" x="464" y="640">关键修改有据可查</text></g>
+
+  <g id="support-knowledge" data-pptx-bounds="817 529 397 145">
+    <line x1="818" y1="538" x2="818" y2="655" stroke="#D7E3F2" stroke-width="2" />
+    
+  <g transform="translate(840, 541) scale(1.41667)" fill="#14B8D4">
+    <path d="M21.5 5.134a1 1 0 0 1 .493 .748l.007 .118v13a1 1 0 0 1 -1.5 .866a8 8 0 0 0 -7.5 -.266v-15.174a10 10 0 0 1 8.5 .708m-10.5 -.707l.001 15.174a8 8 0 0 0 -7.234 .117l-.327 .18l-.103 .044l-.049 .016l-.11 .026l-.061 .01l-.117 .006h-.042l-.11 -.012l-.077 -.014l-.108 -.032l-.126 -.056l-.095 -.056l-.089 -.067l-.06 -.056l-.073 -.082l-.064 -.089l-.022 -.036l-.032 -.06l-.044 -.103l-.016 -.049l-.026 -.11l-.01 -.061l-.004 -.049l-.002 -13.068a1 1 0 0 1 .5 -.866a10 10 0 0 1 8.5 -.707" />
+  </g>
+    <text x="884" y="567" font-size="24" font-weight="bold" fill="#14213A">知识与产品支撑</text>
+    <text fill="#66758D" font-size="19" x="840" y="610">标准产品、优秀案例、生态伙伴</text><text fill="#66758D" font-size="19" x="840" y="640">及产品经理培训集中学习</text></g>
+</svg>

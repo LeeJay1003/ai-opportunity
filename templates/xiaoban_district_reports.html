@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}晓伴区县周进展 · AI商机管理平台{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1>区县周进展</h1><p>灵犀晓伴政企版 · 每个区县 / 中心每周反馈一两句话</p></div>
+  <a class="btn" href="{{ url_for('xiaoban', _anchor='xiaoban-overview') }}">返回晓伴政企版</a>
+</div>
+{% if city %}
+<section class="panel">
+  {% set submitted = reports|selectattr('content')|list|length %}
+  <div class="panel-head"><div><h2>{{ selected_week }} · 各区县反馈</h2><span>已提交 {{ submitted }} / {{ reports|length }} · 未提交 {{ reports|length - submitted }}</span></div></div>
+  <form method="get" class="filters">
+    <select name="week" aria-label="查看周次">{% for item in weeks %}<option value="{{ item }}" {% if item == selected_week %}selected{% endif %}>{{ item }}{% if item == week %}（本周）{% endif %}</option>{% endfor %}</select>
+    <button class="btn">查看</button>
+  </form>
+  <div class="table-wrap"><table class="mobile-cards">
+    <thead><tr><th>区县 / 中心</th><th>状态</th><th>周进展</th><th>填报人 / 最后更新</th></tr></thead>
+    <tbody>{% for row in reports %}<tr>
+      <td data-label="区县 / 中心">{{ row.organization_name }}</td>
+      <td data-label="状态"><span class="tag {{ 'success' if row.content else 'warn' }}">{{ '已提交' if row.content else '未提交' }}</span></td>
+      <td data-label="周进展" style="white-space:pre-wrap;overflow-wrap:anywhere">{{ row.content or '—' }}</td>
+      <td data-label="最后更新">{% if row.content %}{{ row.author or '已注销账号' }} · {{ row.updated_at|cn_datetime }}{% else %}—{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% else %}
+<section class="panel">
+  <div class="panel-head"><div><h2>{{ g.user.organization_name }} · 本周进展</h2><span>{{ week }} · 同一区县同一周共用一份反馈，本周内可补充修改</span></div><span class="tag {{ 'success' if own else 'warn' }}">{{ '已提交' if own else '未提交' }}</span></div>
+  <form class="form-panel" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="week_key" value="{{ week }}">
+    <label>本周区县进展（必填，最多 300 字）<textarea name="content" rows="3" maxlength="300" required placeholder="例如：本周完成两家客户的试用对接，已提交一家部署方案。下周重点推进试用反馈和部署确认。">{{ own.content if own else '' }}</textarea></label>
+    {% if own %}<p>最后更新：{{ own.author or '已注销账号' }} · {{ own.updated_at|cn_datetime }}</p>{% endif %}
+    <button class="btn primary" type="submit">{{ '保存修改' if own else '提交本周进展' }}</button>
+  </form>
+</section>
+{% if reports %}
+<section class="panel">
+  <div class="panel-head"><h2>本区县历史反馈</h2></div>
+  <div class="table-wrap"><table class="mobile-cards"><thead><tr><th>周次</th><th>周进展</th><th>填报人 / 最后更新</th></tr></thead>
+    <tbody>{% for row in reports %}<tr><td data-label="周次">{{ row.week_key }}</td><td data-label="周进展" style="white-space:pre-wrap;overflow-wrap:anywhere">{{ row.content }}</td><td data-label="最后更新">{{ row.author or '已注销账号' }} · {{ row.updated_at|cn_datetime }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}
