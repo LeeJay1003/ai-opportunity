@@ -40,3 +40,6 @@ work/
 # ===== 打包产物 =====
 *.tar.gz
 *.zip
+
+# 内嵌仓库的 .git 备份（不该进版本控制）
+_git_history_backup/
