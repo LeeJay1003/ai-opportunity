@@ -94,8 +94,72 @@ git push https://LeeJay1003:你的TOKEN@github.com/LeeJay1003/ai-opportunity.git
 |---|---|
 | 远程地址 | https://github.com/LeeJay1003/ai-opportunity |
 | 分支 | main（已跟踪 origin/main） |
-| 最新提交 | `d22267b` |
+| 最新提交 | `0bbc473` |
 | 文件数 | 231 |
 | 仓库大小 | 约 31 MB |
 
 已确认**未上传**：`.env.local`、`localdata/`、`.venv/`、`work/`
+
+---
+
+## 常见故障排查
+
+### 症状：`git push` 没有任何输出，但 `git status` 一直显示 `[ahead 1]`
+
+**这不是 push 失败，是网络代理间歇性抽风。** 本机所有 HTTP 流量走了本地代理
+`127.0.0.1:54470`，该代理偶发 `CONNECT tunnel failed, response 502`。
+git 在代理层静默失败时会以退出码 0 结束，不打印任何错误 —— 极具迷惑性。
+
+**判断步骤（按顺序）：**
+
+1. 先看本地记录的远程指针是否已经动了：
+
+```bash
+git log --oneline -1
+git rev-parse origin/main
+```
+
+两者 SHA 相同 → 其实已经推上去了，`[ahead 1]` 只是显示缓存，执行 `git fetch` 后自动消失。
+
+2. 远程是否真收到了？用 GitHub 网站或 API 复核（最可靠）：
+
+```bash
+git ls-remote --heads origin
+```
+
+3. 想看真实报错（macOS 上别用 `cat -A`，没有这个选项）：
+
+```bash
+GIT_TERMINAL_PROMPT=0 GIT_TRACE=1 git push origin main > /tmp/o.txt 2> /tmp/e.txt
+echo "EXIT: $?"; cat /tmp/e.txt
+```
+
+**修复办法：**
+
+```bash
+# 方案一：绕过代理直连（代理抽风时最有效）
+env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY \
+    git push origin main
+
+# 方案二：先 fetch 刷新远程指针，再推
+git fetch origin && git push origin main
+
+# 方案三：多试几次（间歇性故障，通常重试就好）
+```
+
+### 症状：`fatal: could not read Username`
+
+钥匙串里的凭据失效或没存住。重新用 PAT 推一次，成功后 macOS 会自动存进钥匙串：
+
+```bash
+git push https://LeeJay1003:<TOKEN>@github.com/LeeJay1003/ai-opportunity.git main
+```
+
+### 症状：`Password authentication is not supported`
+
+你输的是 GitHub **账号密码**。GitHub 自 2021 年 8 月起彻底废弃密码认证，
+必须换成 PAT（见上文「认证方式说明」）。
+
+### 症状：`CONNECT tunnel failed, response 502`
+
+代理服务器的问题，与 GitHub、与凭据都无关。直接走上面「方案一」绕过代理。
