@@ -60,12 +60,42 @@ git show 5549f81:app.py > /tmp/app_old.py   # 安全：只导出不覆盖
 
 如果以后要单独维护它，可以从备份恢复。
 
-## 六、要不要推到远端？
+## 六、远程仓库（已配置）
 
-现在只是本地仓库，代码还没上云。如果需要多人协作或异地备份，可以：
+**GitHub 私有仓库**：https://github.com/LeeJay1003/ai-opportunity
 
-- **GitHub 私有仓库**（推荐，隔离好）：我可以帮你建
-- **公司内网 Git 服务**：需要你的地址和账号
-- **暂不推送**：本地够用，但建议定期把整个目录备份到移动硬盘
+已设置 `main` 跟踪 `origin/main`，日常推送直接用：
 
-⚠️ 推之前请确认：仓库里没有真实数据库、密码、服务器信息。
+```bash
+git push
+```
+
+### 认证方式说明
+
+GitHub **不接受账号密码**做 git 推送，必须用 Personal Access Token（PAT）：
+
+1. 打开 https://github.com/settings/tokens/new
+2. Note 填 `workbuddy-push`，Expiration 选 90 天
+3. Scopes 只勾 **`repo`**（父级那一个，子项不用单独勾）
+4. 点 Generate token，复制以 `ghp_` 开头的串（**只显示一次**）
+
+推送时用它当密码：
+
+```bash
+git push https://LeeJay1003:你的TOKEN@github.com/LeeJay1003/ai-opportunity.git main
+```
+
+> 输错密码不会有提示，但会报 `Password authentication is not supported`。
+> token 会残留在 shell 历史里，用完执行 `history -c` 或关掉终端窗口。
+
+### 已验证的推送状态
+
+| 项目 | 值 |
+|---|---|
+| 远程地址 | https://github.com/LeeJay1003/ai-opportunity |
+| 分支 | main（已跟踪 origin/main） |
+| 最新提交 | `d22267b` |
+| 文件数 | 231 |
+| 仓库大小 | 约 31 MB |
+
+已确认**未上传**：`.env.local`、`localdata/`、`.venv/`、`work/`
