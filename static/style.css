@@ -509,7 +509,7 @@ label textarea { resize: vertical; line-height: 1.65; }
 .dashboard-body .shell { display:block; min-height:calc(100vh - 58px); }
 .dashboard-body .sidebar { display:none; }
 .dashboard-body .content { width:100%; max-width:none; padding:0 18px 24px; animation:none; }
-.cockpit-page { --cp-blue:#165dff; --cp-blue-2:#4a84ff; --cp-navy:#092b67; --cp-line:#d7e6fa; --cp-muted:#71829a; position:relative; min-width:1180px; padding-top:1px; color:#152640; }
+.cockpit-page { --cp-blue:#165dff; --cp-blue-2:#4a84ff; --cp-navy:#092b67; --cp-line:#d7e6fa; --cp-muted:#71829a; position:relative; min-width:0; padding-top:1px; color:#152640; }
 .cockpit-page::before { content:""; position:absolute; inset:0 -18px; z-index:-1; background-image:linear-gradient(rgba(22,93,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(22,93,255,.035) 1px,transparent 1px); background-size:32px 32px; }
 .cockpit-banner { position:relative; min-height:102px; display:flex; align-items:center; justify-content:center; margin:0 -18px; overflow:hidden; border-bottom:1px solid #dce8f8; background:linear-gradient(90deg,#f7fbff,#fff 48%,#f4f9ff); }
 .cockpit-banner::before,.cockpit-banner::after { content:""; position:absolute; top:56px; width:240px; height:1px; background:linear-gradient(90deg,transparent,#76a8ff); }
@@ -575,8 +575,8 @@ label textarea { resize: vertical; line-height: 1.65; }
 .cockpit-stale-card { margin-top:10px; }.cockpit-stale-card .stale-table-wrap { overflow:auto; }.cockpit-stale-card table { border-radius:0; }.cockpit-stale-card th { padding:9px 12px; background:#eff4fa; font-size:10px; }.cockpit-stale-card td { padding:8px 12px; font-size:10px; }.cockpit-stale-card .table-title { margin-bottom:2px; font-size:10px; }.cockpit-stale-card td small { font-size:8px; }.cockpit-empty { display:grid; place-items:center; min-height:80px; padding:20px; color:#70809a; font-size:11px; text-align:center; }.cockpit-empty.large { min-height:105px; color:#2e7d62; background:#f3fbf8; }
 .cockpit-branch-stats { margin-top:10px; }.cockpit-branch-stats+.cockpit-stale-card { margin-top:0; }
 
-@media (max-width:1320px) {
-  .cockpit-page { min-width:0; }.cockpit-main-grid { grid-template-columns:minmax(280px,.8fr) minmax(570px,1.5fr); }.cockpit-right { grid-column:1/-1; grid-template-columns:1fr 1fr; }.cockpit-missing-card,.cockpit-activity-card { height:275px; }.cockpit-slogan,.cockpit-banner-side>span { display:none; }.cockpit-banner-side { right:18px; }
+@media (max-width:1439px) {
+  .cockpit-page { min-width:0; }.cockpit-main-grid { grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr); }.cockpit-right { grid-column:1/-1; grid-template-columns:1fr 1fr; }.cockpit-missing-card,.cockpit-activity-card { height:275px; }.cockpit-slogan,.cockpit-banner-side>span { display:none; }.cockpit-banner-side { right:18px; }
 }
 @media (max-width:900px) {
   .dashboard-body .topbar { position:sticky; height:auto; min-height:58px; flex-wrap:wrap; padding:0 12px; }.dashboard-topnav { order:3; width:100%; height:46px; margin:0; border-top:1px solid #edf1f6; }.dashboard-topnav a { padding:0 12px; }.dashboard-body .content { padding:0 12px 20px; }.cockpit-banner { margin:0 -12px; }.cockpit-heading h1 { font-size:27px; letter-spacing:3px; }.cockpit-banner-side { position:static; margin-left:20px; }.cockpit-main-grid { grid-template-columns:1fr; }.cockpit-center,.cockpit-right { grid-column:auto; }.cockpit-right { grid-template-columns:1fr; }.cockpit-map-body { grid-template-columns:1fr; height:auto; }.changzhou-map { min-height:330px; border-right:0; border-bottom:1px solid #e0eaf7; }.cockpit-donut-side { min-height:260px; }.cockpit-map-card { height:auto; }.cockpit-completion-card { height:auto; }.completion-row { grid-template-columns:64px minmax(100px,1fr) 54px 34px 52px; }.cockpit-missing-card,.cockpit-activity-card { height:auto; min-height:270px; }
@@ -1035,7 +1035,7 @@ body.dashboard-presentation-mode .dashboard-showcase-tools { position:sticky; to
 .cockpit-kpis article>.kpi-icon-progress { color:#159873; background:linear-gradient(145deg,#fff,#ebfbf5); }
 .cockpit-kpis article:hover>.kpi-icon { transform:translateY(-2px) scale(1.04); box-shadow:0 9px 20px rgba(22,93,255,.13); }
 
-@media (max-width:1320px) {
+@media (max-width:1439px) {
   .cockpit-brand-lockup { width:min(720px,calc(100% - 245px)); min-width:0; gap:14px; }
   .cockpit-brand-lockup>img { width:102px; height:102px; }
   .cockpit-brand-lockup .cockpit-heading h1 { font-size:25px; }
@@ -1115,7 +1115,7 @@ body.dashboard-presentation-mode .dashboard-showcase-tools { position:sticky; to
 .cockpit-stale-card td small { font-size:10px; }
 .cockpit-empty { font-size:13px; }
 
-@media (max-width:1320px) {
+@media (max-width:1439px) {
   .cockpit-brand-lockup .cockpit-heading p { font-size:13px; }
   .cockpit-missing-card,.cockpit-activity-card { height:304px; }
 }
@@ -1334,7 +1334,7 @@ body.dashboard-presentation-mode .dashboard-showcase-tools { position:sticky; to
 @keyframes mapRadar { 0%{opacity:.25;transform:translate(-50%,-50%) scale(.7)} 55%{opacity:.75} 100%{opacity:0;transform:translate(-50%,-50%) scale(1.18)} }
 @keyframes alertPulse { 0%{box-shadow:0 0 0 0 rgba(240,107,67,.32)} 70%{box-shadow:0 0 0 7px rgba(240,107,67,0)} 100%{box-shadow:0 0 0 0 rgba(240,107,67,0)} }
 
-@media (max-width:1320px) {
+@media (max-width:1439px) {
   .cockpit-brand-lockup::before { left:calc(50% - 291px); width:112px; height:112px; }
   .cockpit-brand-lockup>img { width:108px; height:108px; }
   .cockpit-missing-card,.cockpit-activity-card { height:320px; }
@@ -1370,8 +1370,11 @@ body.dashboard-presentation-mode .dashboard-showcase-tools { position:sticky; to
   .changzhou-map svg { transition:none; }
 }
 
-/* Dashboard frame sizing correction: keep every row fully visible. */
-@media (min-width:1321px) {
+/* Dashboard frame sizing correction: keep every row fully visible.
+   2026-10-07：三列版式的下限从 1321px 提到 1440px——1321-1439px（14 寸笔记本常见
+   视口）三列排不下会把右栏挤出屏幕，改走下方 901-1439px 的两列版式。
+   同一排的卡片必须等高，由这两组规则里的 440px / 340px 行高统一保证。 */
+@media (min-width:1440px) {
   .cockpit-metrics,.cockpit-map-card,.cockpit-missing-card { height:440px; }
   .cockpit-kpis { height:calc(100% - 56px); grid-template-rows:1fr 1fr; }
   .cockpit-kpis article { height:auto; min-height:0; }
@@ -1380,7 +1383,7 @@ body.dashboard-presentation-mode .dashboard-showcase-tools { position:sticky; to
   .cockpit-trend { height:283px; }
   .completion-list { height:calc(100% - 56px); grid-template-rows:repeat(8,minmax(20px,1fr)); }
 }
-@media (min-width:901px) and (max-width:1320px) {
+@media (min-width:901px) and (max-width:1439px) {
   .cockpit-metrics,.cockpit-map-card { height:440px; }
   .cockpit-kpis { height:calc(100% - 56px); grid-template-rows:1fr 1fr; }
   .cockpit-kpis article { height:auto; min-height:0; }
@@ -1653,4 +1656,31 @@ button.activity-row {
   .cockpit-banner-side .cockpit-scope-note { bottom:-4px; font-size:8px; }
   .cockpit-banner-side:has(.cockpit-scope-note) { height:88px; }
   .cockpit-banner-side:has(.cockpit-scope-note) .cockpit-new { top:45px; }
+}
+
+/* ==========================================================================
+   Fluid cockpit layout — 2026-10-07（v2 修正版）
+   问题：首页画布的三列最小宽度为 300+600+370px（含 15px 间距共 1300px，再加内容
+   区左右各 18px 留白共约需 1350px），且 .cockpit-page 还带 min-width:1180px。
+   27 寸屏列宽充足，看不出问题；14 寸笔记本（视口 1321-1439px）三列放不下时右栏
+   被挤出屏幕，左列被压到最小宽度后 KPI 小卡文字换行又被 overflow:hidden 裁掉。
+   修正思路（关键：不改成"内容自适应高度"，否则同排卡片会各自撑高、不再齐平）：
+     1) 取消页面最小宽度，任何宽度都不再横向溢出；
+     2) 把「三列 → 两列」的断点由 1321px 提到 1440px，让 1440px 以下统一走
+        901-1439px 那套既有的两列版式——它用 440px / 340px 两档行高同时驱动左右
+        两列，同排卡片天然严格等高；右栏两卡由该块的 align-items:stretch 拉齐；
+     3) 1440px 及以上保持原来的三列大屏版式与 440/340 行高不变。
+   ========================================================================== */
+
+/* 1. 页面可缩到任意宽度，任何一列都不再撑破容器。 */
+.cockpit-page { min-width:0; }
+.cockpit-main-grid,
+.cockpit-column,
+.cockpit-center,
+.cockpit-right { min-width:0; }
+
+/* 2. 两列版式下地图与图例按比例收缩，避免窄屏时右侧图例被裁（行高仍由 440/340 控制，
+      卡片高度与并排等高关系不受影响）。 */
+@media (min-width:901px) and (max-width:1439px) {
+  .cockpit-map-body { grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr); }
 }
