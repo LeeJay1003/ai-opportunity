@@ -131,3 +131,16 @@
 - 数据库变更：无。
 - 发布：已上线。备份 `/opt/ai-opportunity/backups/releases/20261027-142307-xiaoban-full`，含原代码、数据库与附件；回滚只恢复原代码并平滑重载。
 
+### 2026-12-14 — 钉钉结算页视觉与动效优化
+
+- 用户需求：优化钉钉栏目字体层级、整体协调性与过渡动画，参考全站现有蓝色、圆角和阴影风格，不影响业务操作。
+- 修改文件：`templates/dingtalk_settlement.html`、`templates/base.html`、`static/style.css`、`static/settlement-entry.js`、`dingtalk-settlement/public/index.html`；补充 `tests/settlement-entry.test.mjs` 与 `dingtalk-settlement/tests/mobile-ui.test.mjs`。
+- 数据库迁移：无；未修改订单、账号、权限、SSO 票据、API、Nginx 或数据库结构。
+- 视觉与交互：主站新增品牌引导、权限标识、四步流程、加载骨架和错误重试；模块统一字体、统计卡、表单、标签、表格、弹窗与 Toast。仅首次进入和栏目切换播放短促淡入，30 秒轮询与同页筛选不重播；支持窄屏与 `prefers-reduced-motion`。
+- 加载可靠性：iframe 真实 `load` 后才隐藏加载层；15 秒慢连接提示不终止正常请求；重试使用尝试序号忽略旧 SSO 结果，避免串用迟到响应。
+- 自动验证：结算服务端 26 项、模块前端 60 项、主站入口 7 项通过；主站真实模块集成、晓伴专题、暂缓/失效和已签约跟进回归全部通过；差异与 JavaScript 语法检查通过。
+- 浏览器验证：隔离演示环境完成桌面工作台、统计、弹窗与刷新检查；生产真实登录完成 SSO、管理员权限、589px 窄屏、统计切换和空台账检查，未创建或修改业务订单。首页、商机台账、晓伴和 AI 标准产品均复核正常。
+- 正式发布：已发布，代码提交 `cf2e167`；主站服务重启，结算镜像重新构建并复用原 `.env` 与数据卷。两套数据库 integrity 均为 `ok`，业务订单仍为 0，产品仍为 35 个，安全响应头与线上文件校验值正常，日志无新增错误。
+- 回滚方式：`/opt/ai-opportunity/backups/releases/20261214-161403-settlement-polish` 保存主站数据库、上传目录和改动前代码；结算原页面在同目录，数据库在线备份位于备份卷 `/app/backups/settlement-20261214-161407-polish.sqlite3`。回滚仅恢复代码并重启/重建，不覆盖业务数据库。
+- 遗留问题：无已知功能问题；外部 Windows 浏览器、手机 Safari/Chrome 及钉钉/微信内置浏览器真机检查仍属于后续终端兼容性验收。
+
