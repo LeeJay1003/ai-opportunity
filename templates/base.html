@@ -7,7 +7,7 @@
   <title>{% block title %}AI商机管理平台{% endblock %}</title>
   <meta name="theme-color" content="#0b4da2">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='platform-icon.svg', v='20260903neutral1') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261214-settlement-polish1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261214-settlement-scroll1') }}">
 </head>
 <body class="{% if g.user %}app-body{% else %}guest-body{% endif %}{% if request.endpoint=='dashboard' %} dashboard-body{% endif %}{% if request.endpoint=='dingtalk' %} settlement-body{% endif %}">
   {% if g.user %}

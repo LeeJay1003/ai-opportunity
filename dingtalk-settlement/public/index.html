@@ -211,6 +211,17 @@ tbody tr:hover{background:#f8fbff}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+/* Embedded mode with a host-owned scroll bar: the frame is as tall as its content,
+   so fixed overlays must be pinned to the host viewport that the host reports. */
+html.is-embedded .app{min-height:0}
+html.is-embedded .overlay{top:var(--host-viewport-top,0px);height:var(--host-viewport-height,100vh);left:0;right:0;inset-block-start:var(--host-viewport-top,0px);inset-block-end:auto;padding:24px}
+html.is-embedded .overlay .dialog{max-height:calc(var(--host-viewport-height,100vh) - 48px)}
+html.is-embedded .toast{bottom:auto;top:calc(var(--host-viewport-top,0px) + var(--host-viewport-height,100vh) - 80px)}
+@media(max-width:760px){
+ html.is-embedded .overlay{padding:10px}
+ html.is-embedded .overlay .dialog,html.is-embedded .overlay .dialog.wide{max-height:calc(var(--host-viewport-height,100vh) - 20px)}
+ html.is-embedded .toast{top:calc(var(--host-viewport-top,0px) + var(--host-viewport-height,100vh) - 72px)}
+}
 </style></head>
 <body><div class="app"><div class="workspace">
 <header class="module-header"><div class="module-header-inner">
@@ -421,6 +432,43 @@ if(typeof document!=='undefined'){
 const embedded=embeddedMode(window.location.href,window.self!==window.top);
 document.documentElement?.classList.toggle('is-embedded',embedded);
 const $=s=>document.querySelector(s),escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Host handshake: report real content height so the host page scrolls as one page
+   instead of giving this module its own scroll bar inside a fixed-height frame. */
+const hostFrame=embedded&&window.parent&&window.parent!==window?window.parent:null;
+let hostViewportTop=0,hostViewportHeight=0,hostHeightTimer=0;
+function postToHost(message){if(!hostFrame||typeof hostFrame.postMessage!=='function')return;try{hostFrame.postMessage({source:'settlement-module',...message},window.location.origin);}catch(error){/* host may be mid-navigation */}}
+function reportHeight(){
+ if(!hostFrame)return;
+ clearTimeout(hostHeightTimer);
+ hostHeightTimer=setTimeout(()=>{
+  const body=document.body;
+  if(!body)return;
+  /* Overlays are fixed to the host viewport, so they must not inflate the frame. */
+  const height=Math.max(body.scrollHeight||0,body.getBoundingClientRect?.().height||0,document.documentElement?.scrollHeight||0);
+  postToHost({type:'height',height:Math.ceil(height)});
+ },16);
+}
+const listenOnWindow=(name,handler,options)=>{if(typeof window.addEventListener==='function')window.addEventListener(name,handler,options);};
+listenOnWindow('message',event=>{
+ if(event.origin!==window.location.origin)return;
+ const message=event.data;
+ if(!message||message.source!=='settlement-host'||message.type!=='viewport')return;
+ hostViewportTop=Number(message.top)||0;
+ hostViewportHeight=Number(message.height)||0;
+ if(!document.documentElement)return;
+ document.documentElement.style.setProperty('--host-viewport-top',hostViewportTop+'px');
+ if(hostViewportHeight)document.documentElement.style.setProperty('--host-viewport-height',hostViewportHeight+'px');
+});
+if(hostFrame){
+ listenOnWindow('load',reportHeight,{once:true});
+ if(typeof ResizeObserver!=='undefined'&&document.body){
+  const observer=new ResizeObserver(()=>reportHeight());
+  observer.observe(document.body);
+ }
+ reportHeight();
+}
+
 let storageOK=true,mode='live',data={records:[],grids:{},prices:{},deletedProducts:[],gridReal:true,settingsRevision:0};
 let currentSession=null,ready=false,writeBusy=false;
 const apiRoot=new URL('./api/',window.location.href);
@@ -575,11 +623,12 @@ function render(){const available=recordProductNames();if(productFilter&&!availa
  main.innerHTML=html;bindSettings();if(page==='statistics')bindStatistics();$('#switchMode').onclick=switchMode;$('#newOrder')?.addEventListener('click',()=>openOrder());$('#exceptionSummary')?.addEventListener('click',()=>{page='exceptions';resetFilters();});$('#importOrders')?.addEventListener('click',openHistoryImport);$('#importGrids')?.addEventListener('click',()=>chooseFile('grids'));$('#exportFiltered')?.addEventListener('click',()=>{const matches=filtered();if(!matches.length){toast('当前筛选条件下没有可导出的记录');return;}download(xlsxBlob(exportRows(matches)),`钉钉结算台账-筛选结果-${mode==='demo'?'示例-':''}${today()}.xlsx`);});$('#gridTemplate')?.addEventListener('click',()=>download(xlsxBlob([['区县','网格'],['填写区县名称','填写对应网格名称']],'网格清单'),'区县网格导入模板.xlsx'));
  if(['overview','exceptions'].includes(page)){renderRows();$('#search').addEventListener('input',e=>{search=e.target.value;pageIndex=1;renderRows();});$('#districtFilter').onchange=e=>{districtFilter=e.target.value;gridFilter='';$('#gridFilter').innerHTML=opts(data.grids[districtFilter]||[],'','全部网格');$('#gridFilter').disabled=!districtFilter;pageIndex=1;renderRows();};$('#gridFilter').onchange=e=>{gridFilter=e.target.value;pageIndex=1;renderRows();};$('#productFilter').onchange=e=>{productFilter=e.target.value;pageIndex=1;renderRows();};$('#resetFilters').onclick=resetFilters;document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;pageIndex=1;render();});}
  applyPermissions();
+ reportHeight();
 }
 function switchMode(){reloadState();}
 
-function openModal(title,body,footer,wide=false){lastFocus=document.activeElement;$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modalFooter').innerHTML=footer;$('#modal .dialog').classList.toggle('wide',wide);$('#modal').hidden=false;$('#modalBody').scrollTop=0;$('#modal .dialog').scrollTop=0;document.body.style.overflow='hidden';$('#modal .dialog').focus();}
-function closeModal(){$('#modal').hidden=true;document.body.style.overflow='';pendingImport=null;lastFocus?.focus();}
+function openModal(title,body,footer,wide=false){lastFocus=document.activeElement;$('#modalTitle').textContent=title;$('#modalBody').innerHTML=body;$('#modalFooter').innerHTML=footer;$('#modal .dialog').classList.toggle('wide',wide);$('#modal').hidden=false;$('#modalBody').scrollTop=0;$('#modal .dialog').scrollTop=0;document.body.style.overflow='hidden';if(hostFrame)postToHost({type:'scrollLock',locked:true});$('#modal .dialog').focus();}
+function closeModal(){$('#modal').hidden=true;document.body.style.overflow='';if(hostFrame)postToHost({type:'scrollLock',locked:false});pendingImport=null;lastFocus?.focus();}
 function formField(label,k,value='',type='text',extra='',required=true){return `<div class="field"><label for="${k}">${label} ${required?'<span class="required">*</span>':''}</label><input id="${k}" name="${k}" type="${type}" value="${escape(value)}" ${required?'required':''} ${extra}></div>`;}
 function openOrder(id){if(!id&&!productNames(data.prices,data.deletedProducts||[]).length){toast('请先在默认数据管理中新增产品');return;}let r=id?data.records.find(x=>x.id===id):{customer:'',district:'',grid:'',manager:'',product:productNames(data.prices,data.deletedProducts||[])[0],quantity:1,amount:'',orderDate:today(),notes:'',billDate:'',accrualDate:'',settleDate:''};if(!r)return;
  let pricing=createPricing(r.product,r.quantity,r.unitPrice===undefined?configuredPrice(r.product,data.prices||{},data.deletedProducts||[]):r.unitPrice,id?r.amount:undefined);

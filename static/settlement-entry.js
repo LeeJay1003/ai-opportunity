@@ -38,14 +38,50 @@ async function openSettlementModule({iframe = null, basePath = "/settlement/", t
 
 let settlementConnectionTimer;
 let settlementAttempt = 0;
+let settlementViewportBound = false;
 
-function sizeSettlementPanel() {
-  const panel = document.getElementById("dingtalk-module-panel");
-  if (!panel) return;
-  const viewportHeight = window.visualViewport?.height || window.innerHeight;
-  const available = viewportHeight - panel.getBoundingClientRect().top - 20;
+// The module reports its own content height so the host page scrolls as one page
+// instead of trapping the scroll bar inside a fixed-height frame.
+function settlementFrameHeight(height) {
   const minimum = window.innerWidth <= 700 ? 420 : 480;
-  panel.style.height = Math.max(minimum, available) + "px";
+  return Math.max(minimum, Math.round(Number(height) || 0));
+}
+
+function applySettlementHeight(height) {
+  const panel = document.getElementById("dingtalk-module-panel");
+  const frame = document.getElementById("dingtalk-settlement-frame");
+  if (!panel || !frame) return;
+  frame.style.height = settlementFrameHeight(height) + "px";
+  panel.style.height = "auto";
+}
+
+// Keep module overlays (dialogs and toasts) aligned with the host viewport,
+// because the frame no longer has its own scroll port.
+function syncSettlementViewport() {
+  const panel = document.getElementById("dingtalk-module-panel");
+  const frame = document.getElementById("dingtalk-settlement-frame");
+  if (!panel || !frame || panel.dataset.state !== "ready") return;
+  const target = frame.contentWindow;
+  if (!target || typeof target.postMessage !== "function") return;
+  const rect = frame.getBoundingClientRect();
+  try {
+    target.postMessage({
+      source: "settlement-host",
+      type: "viewport",
+      top: Math.max(0, Math.round(-rect.top)),
+      height: Math.round(window.visualViewport?.height || window.innerHeight || 0)
+    }, window.location.origin);
+  } catch (error) {
+    /* the frame may be mid-navigation; the next scroll or resize retries */
+  }
+}
+function bindSettlementViewport() {
+  if (settlementViewportBound) return;
+  settlementViewportBound = true;
+  window.addEventListener("scroll", syncSettlementViewport, {passive: true});
+  window.addEventListener("resize", syncSettlementViewport);
+  window.visualViewport?.addEventListener("scroll", syncSettlementViewport);
+  window.visualViewport?.addEventListener("resize", syncSettlementViewport);
 }
 
 async function activateDingTalkModule() {
@@ -107,11 +143,23 @@ document.addEventListener("DOMContentLoaded", () => {
     frame.classList.add("is-ready");
     document.getElementById("dingtalk-module-status-wrap").hidden = true;
     document.getElementById("dingtalk-module-retry").hidden = true;
+    bindSettlementViewport();
+    syncSettlementViewport();
   });
-  sizeSettlementPanel();
-  window.addEventListener("resize", sizeSettlementPanel);
-  window.addEventListener("load", sizeSettlementPanel, {once: true});
-  window.visualViewport?.addEventListener("resize", sizeSettlementPanel);
+  window.addEventListener("message", event => {
+    if (event.origin !== window.location.origin) return;
+    if (event.source !== frame.contentWindow) return;
+    const data = event.data;
+    if (!data || data.source !== "settlement-module") return;
+    if (data.type === "height") applySettlementHeight(data.height);
+    if (data.type === "scrollTop") window.scrollTo({top: Math.max(0, Number(data.top) || 0), behavior: "auto"});
+    if (data.type === "scrollLock") {
+      // The module's overlays cover the host viewport, so the host page must not scroll behind them.
+      const locked = Boolean(data.locked);
+      panel.dataset.scrollLock = locked ? "on" : "";
+      document.documentElement.classList.toggle("settlement-scroll-locked", locked);
+    }
+  });
   document.getElementById("dingtalk-module-retry").addEventListener("click", activateDingTalkModule);
   activateDingTalkModule();
 });
