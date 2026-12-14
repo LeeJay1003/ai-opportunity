@@ -10,7 +10,7 @@
 {% endmacro %}
 {% block title %}{{ '晓伴本周未更新商机' if missing_only else '晓伴政企版' if is_xiaoban else '商机台账' }} · AI商机管理平台{% endblock %}
 {% block content %}
-{% if is_xiaoban %}<link rel="stylesheet" href="{{ url_for('static', filename='xiaoban.css', v='20261203-anchor') }}">{% endif %}
+{% if is_xiaoban %}<link rel="stylesheet" href="{{ url_for('static', filename='xiaoban.css', v='20261214-drop-new-col') }}">{% endif %}
 {% if missing_only %}
 <div class="page-head"><div><h1>本周未更新商机明细</h1><p>晓伴政企版 · 仅显示当前账号权限范围内的商机</p></div><a class="btn" href="{{ url_for('xiaoban', _anchor='opportunity-ledger', **ledger_query_args) }}">返回有效商机台账</a></div>
 {% else %}
@@ -28,9 +28,9 @@
     <div><span>已出具方案</span><strong>{{ summary.planned }}<small>个</small></strong><p>已上传部署方案文件</p></div>
     <div><span>已本地化部署</span><strong>{{ summary.deployed }}<small>个</small></strong><p>已标记完成本地部署</p></div>
   </div>
-  <div class="table-wrap"><table class="xiaoban-org-table"><thead><tr><th>区县 / 中心</th><th>有效商机个数</th><th>本周新增</th><th>本周未更新</th><th>已拜访</th><th>已出具方案</th><th>已本地化部署</th></tr></thead><tbody>
-    {% for row in xiaoban_overview[0] %}<tr data-organization="{{ row.code }}"><th scope="row">{{ row.name }}</th><td>{{ row.total }}</td><td><span class="tag {{ 'success' if row.new_this_week else 'neutral' }}">{{ row.new_this_week }}</span></td><td><span class="tag {{ 'warn' if row.missing else 'neutral' }}">{{ row.missing }}</span></td><td>{{ row.visited }}</td><td>{{ row.planned }}</td><td>{{ row.deployed }}</td></tr>{% endfor %}
-    <tr class="xiaoban-total"><th scope="row">全市合计</th><td>{{ summary.total }}</td><td>{{ summary.new_this_week }}</td><td>{{ summary.missing }}</td><td>{{ summary.visited }}</td><td>{{ summary.planned }}</td><td>{{ summary.deployed }}</td></tr>
+  <div class="table-wrap"><table class="xiaoban-org-table"><thead><tr><th>区县 / 中心</th><th>有效商机个数</th><th>本周未更新</th><th>已拜访</th><th>已出具方案</th><th>已本地化部署</th></tr></thead><tbody>
+    {% for row in xiaoban_overview[0] %}<tr data-organization="{{ row.code }}"><th scope="row">{{ row.name }}</th><td>{{ row.total }}</td><td><span class="tag {{ 'warn' if row.missing else 'neutral' }}">{{ row.missing }}</span></td><td>{{ row.visited }}</td><td>{{ row.planned }}</td><td>{{ row.deployed }}</td></tr>{% endfor %}
+    <tr class="xiaoban-total"><th scope="row">全市合计</th><td>{{ summary.total }}</td><td>{{ summary.missing }}</td><td>{{ summary.visited }}</td><td>{{ summary.planned }}</td><td>{{ summary.deployed }}</td></tr>
   </tbody></table></div>
   <p class="xiaoban-scope-note">统计仅包含名称含“晓伴”的有效商机，排除暂缓、失效及已删除记录。以下明细{% if g.user.role=='city' %}展示全市商机{% elif g.user.grid_id %}仅展示 {{ g.user.grid_name }} 商机{% else %}仅展示 {{ g.user.organization_name }} 商机{% endif %}。</p>
 </section>

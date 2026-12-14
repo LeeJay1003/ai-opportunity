@@ -23,7 +23,7 @@
 .xiaoban-metrics p { color: var(--muted); font-size: 12px; margin: 5px 0 0; }
 .xiaoban-metrics .xiaoban-risk { background: linear-gradient(135deg, #fffaf1, #fff5e8); border-color: #f4dfbc; }
 .xiaoban-risk strong { color: #b96608; }
-.xiaoban-org-table { min-width: 740px; table-layout: fixed; }
+.xiaoban-org-table { min-width: 640px; table-layout: fixed; }
 .xiaoban-org-table th, .xiaoban-org-table td { font-size: 15px; padding: 13px 14px; }
 .xiaoban-org-table th:not(:first-child), .xiaoban-org-table td { text-align: center; font-variant-numeric: tabular-nums; }
 .xiaoban-org-table tbody th { background: transparent; color: var(--blue-dark); }
