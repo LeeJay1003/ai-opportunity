@@ -1,0 +1,21 @@
+[Unit]
+Description=DingTalk settlement module
+After=network.target
+
+[Service]
+Type=simple
+User=settlement
+Group=settlement
+WorkingDirectory=/opt/dingtalk-settlement
+EnvironmentFile=/opt/dingtalk-settlement/.env
+ExecStart=/usr/bin/python3 /opt/dingtalk-settlement/app/server.py
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/dingtalk-settlement/data /opt/dingtalk-settlement/backups
+
+[Install]
+WantedBy=multi-user.target

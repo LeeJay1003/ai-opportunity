@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  {% if g.user %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endif %}
   <title>{% block title %}AI商机管理平台{% endblock %}</title>
   <meta name="theme-color" content="#0b4da2">
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='platform-icon.svg', v='20260903neutral1') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261007fluid2') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='20261214settlement') }}">
 </head>
-<body class="{% if g.user %}app-body{% else %}guest-body{% endif %}{% if request.endpoint=='dashboard' %} dashboard-body{% endif %}">
+<body class="{% if g.user %}app-body{% else %}guest-body{% endif %}{% if request.endpoint=='dashboard' %} dashboard-body{% endif %}{% if request.endpoint=='dingtalk' %} settlement-body{% endif %}">
   {% if g.user %}
   <header class="topbar">
     <a class="brand" href="{{ url_for('dashboard') }}">
@@ -20,6 +21,7 @@
       {% if config.get('SUPPORT_DESK_ENABLED') %}<a{% if request.endpoint=='support_workbench' %} class="active" aria-current="page"{% endif %} href="/support-workbench">支撑协同</a>{% endif %}
       <a class="{% if request.endpoint in ['opportunities','opportunity_new','opportunity_detail','opportunity_edit','opportunity_history_view','opportunity_recycle','weekly_new','weekly_edit','visit_new','visit_edit'] %}active{% endif %}" {% if request.endpoint in ['opportunities','opportunity_new','opportunity_detail','opportunity_edit','opportunity_history_view','opportunity_recycle','weekly_new','weekly_edit','visit_new','visit_edit'] %}aria-current="page"{% endif %} href="{{ url_for('opportunities') }}">商机台账</a>
       <a class="{% if request.endpoint in ('xiaoban','xiaoban_missing','xiaoban_district_reports') %}active{% endif %}" {% if request.endpoint in ('xiaoban','xiaoban_missing','xiaoban_district_reports') %}aria-current="page"{% endif %} href="{{ url_for('xiaoban') }}">晓伴政企版</a>
+      <a class="{% if request.endpoint=='dingtalk' %}active{% endif %}" {% if request.endpoint=='dingtalk' %}aria-current="page"{% endif %} href="{{ url_for('dingtalk') }}">钉钉 DingTalk</a>
       <a class="{% if request.endpoint in ['products','product_new','product_detail','product_edit'] %}active{% endif %}" {% if request.endpoint in ['products','product_new','product_detail','product_edit'] %}aria-current="page"{% endif %} href="{{ url_for('products') }}">AI标准产品</a>
       <a class="{% if request.endpoint in ['cases','case_new','case_detail','case_edit'] %}active{% endif %}" {% if request.endpoint in ['cases','case_new','case_detail','case_edit'] %}aria-current="page"{% endif %} href="{{ url_for('cases') }}">优秀案例展示</a>
       <a class="{% if request.endpoint in ['partners','partner_new','partner_detail','partner_edit','partner_project_new'] %}active{% endif %}" {% if request.endpoint in ['partners','partner_new','partner_detail','partner_edit','partner_project_new'] %}aria-current="page"{% endif %} href="{{ url_for('partners') }}">生态伙伴库</a>

@@ -1,0 +1,33 @@
+<!-- Integration fragment: place in the existing website's DingTalk content area.
+     This is not another complete platform homepage. Keep the host's header/menu.
+     Serve website-entry.js from the website's own /assets/settlement-entry.js. -->
+<style>
+  /* Set --platform-header-height to the actual occupied height of the host header.
+     The host must also include width=device-width,initial-scale=1 in its viewport meta. */
+  .platform-dingtalk-panel{height:calc(100vh - var(--platform-header-height,96px));height:calc(100dvh - var(--platform-header-height,96px));min-height:0;min-width:0;max-width:100%;background:#f1f6fd;overflow:hidden}
+  .platform-dingtalk-panel[hidden],.platform-dingtalk-panel [hidden]{display:none!important}
+  .platform-dingtalk-frame{display:block;width:100%;height:100%;min-width:0;border:0;background:#f1f6fd}
+  .platform-dingtalk-status{margin:0;padding:28px;color:#526b91;font:16px/1.7 "Microsoft YaHei",sans-serif}
+</style>
+<section id="dingtalk-module-panel" class="platform-dingtalk-panel" aria-label="钉钉DingTalk" hidden>
+  <p id="dingtalk-module-status" class="platform-dingtalk-status" role="status">正在进入钉钉结算跟进工作台…</p>
+  <iframe id="dingtalk-settlement-frame" class="platform-dingtalk-frame" title="钉钉结算跟进工作台" hidden></iframe>
+</section>
+<script src="/assets/settlement-entry.js"></script>
+<script>
+  // Call from the main platform's DingTalk menu, after switching its active panel.
+  // The main platform continues to own its menu state and the other content panels.
+  async function activateDingTalkModule(){
+    const panel=document.getElementById('dingtalk-module-panel');
+    const status=document.getElementById('dingtalk-module-status');
+    const frame=document.getElementById('dingtalk-settlement-frame');
+    panel.hidden=false;status.hidden=false;frame.hidden=true;
+    status.textContent='正在进入钉钉结算跟进工作台…';
+    try{
+      await openSettlementModule({iframe:frame});
+      status.hidden=true;
+    }catch(error){
+      status.textContent=error.message;
+    }
+  }
+</script>

@@ -12,13 +12,14 @@ from functools import wraps
 from urllib.parse import quote
 from zoneinfo import ZoneInfo
 
-from flask import Flask, Response, abort, flash, g, redirect, render_template, request, send_from_directory, session, url_for
+from flask import Flask, Response, abort, flash, g, jsonify, redirect, render_template, request, send_from_directory, session, url_for
 from werkzeug.utils import safe_join
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from db_migrations import apply_migrations
 from resources import init_resource_db, register_resource_routes
 from upload_security import MAX_UPLOAD_BYTES, validate_upload
+from settlement_integration import create_settlement_ticket, revoke_settlement_sessions, settlement_role
 
 
 MAX_REQUEST_BYTES = 205 * 1024 * 1024
@@ -396,6 +397,29 @@ def csrf_token():
     return session["csrf"]
 
 
+def clear_settlement_cookie(response):
+    response.delete_cookie(
+        "dt_settlement_session",
+        path="/settlement/",
+        secure=app.config["SESSION_COOKIE_SECURE"],
+        httponly=True,
+        samesite="Strict",
+    )
+    return response
+
+
+def revoke_settlement_user_if_configured(user_id):
+    secret = os.environ.get("SETTLEMENT_SSO_SECRET", "")
+    if len(secret) < 32:
+        return True
+    try:
+        revoke_settlement_sessions(user_id, secret, request.host_url)
+        return True
+    except Exception:
+        app.logger.warning("Settlement session revocation failed for user %s", user_id, exc_info=True)
+        return False
+
+
 # A deployed Xiaoban opportunity remains active, but no longer owes a weekly report.
 WEEKLY_DEPLOYMENT_ELIGIBLE = "NOT (COALESCE(p.local_deployed,0)=1 AND p.title LIKE '%晓伴%')"
 
@@ -417,8 +441,10 @@ def load_user_and_check_csrf():
         ).fetchone()
         if not g.user:
             session.clear()
+    if request.endpoint == "settlement_ticket" and not g.user:
+        return jsonify(error="请先登录AI商机管理平台"), 401
     if request.method == "POST":
-        sent = request.form.get("csrf_token", "")
+        sent = request.form.get("csrf_token", "") or request.headers.get("X-CSRF-Token", "")
         if not sent or not secrets.compare_digest(sent, session.get("csrf", "")):
             abort(400, "请求校验失败，请刷新页面后重试")
 
@@ -680,7 +706,7 @@ def login():
             session["csrf"] = secrets.token_urlsafe(24)
             audit("login", "user", user["id"])
             db.commit()
-            return redirect(url_for("dashboard"))
+            return clear_settlement_cookie(redirect(url_for("dashboard")))
         if user:
             failed_attempts = user["failed_login_attempts"] + 1
             locked_until = None
@@ -701,8 +727,34 @@ def login():
 def logout():
     audit("logout", "user", g.user["id"])
     get_db().commit()
+    revoke_settlement_user_if_configured(g.user["id"])
     session.clear()
-    return redirect(url_for("login"))
+    return clear_settlement_cookie(redirect(url_for("login")))
+
+
+@app.post("/api/settlement-ticket")
+def settlement_ticket():
+    if g.user["must_change_password"]:
+        return jsonify(error="请先修改初始密码，再进入钉钉结算模块"), 403
+    role = settlement_role(g.user)
+    if not role:
+        return jsonify(error="当前账号没有钉钉结算模块权限"), 403
+    secret = os.environ.get("SETTLEMENT_SSO_SECRET", "")
+    if len(secret) < 32:
+        app.logger.error("SETTLEMENT_SSO_SECRET is not configured")
+        return jsonify(error="结算模块登录配置未完成，请联系管理员"), 503
+    ticket = create_settlement_ticket(g.user, secret)
+    audit("settlement_sso", "user", g.user["id"], f"结算角色={role}")
+    get_db().commit()
+    response = jsonify(ticket=ticket)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.get("/dingtalk")
+@login_required
+def dingtalk():
+    return render_template("dingtalk_settlement.html", settlement_permission=settlement_role(g.user))
 
 
 @app.route("/change-password", methods=["GET", "POST"])
@@ -2070,6 +2122,8 @@ def user_edit(user_id):
                 db.execute("UPDATE users SET password_hash=?,must_change_password=?,failed_login_attempts=0,locked_until=NULL WHERE id=?", (generate_password_hash(password), 1 if request.form.get("must_change_password") else 0, user_id))
             audit("edit", "user", user_id, f"权限={kind};账号={username};修改密码={'是' if password else '否'}")
             db.commit()
+            if not revoke_settlement_user_if_configured(user_id):
+                flash("账号已更新，但钉钉结算旧会话注销失败，请联系管理员手动注销。", "warning")
             flash("账号信息已更新", "success")
             return redirect(url_for("users"))
     return render_template("user_form.html", account=target, orgs=orgs, grids=grids, is_edit=True, account_kind_value=account_kind(target))
@@ -2088,6 +2142,8 @@ def user_reset(user_id):
     db.execute("UPDATE users SET password_hash=?,must_change_password=1,failed_login_attempts=0,locked_until=NULL WHERE id=?", (generate_password_hash(password), user_id))
     audit("reset_password", "user", user_id)
     db.commit()
+    if not revoke_settlement_user_if_configured(user_id):
+        flash("密码已重置，但钉钉结算旧会话注销失败，请联系管理员手动注销。", "warning")
     if target["grid_id"] is not None:
         flash("网格账号密码已重置为手机号后六位，登录后必须立即修改密码。", "warning")
     else:
