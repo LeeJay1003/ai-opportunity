@@ -144,3 +144,14 @@
 - 回滚方式：`/opt/ai-opportunity/backups/releases/20261214-161403-settlement-polish` 保存主站数据库、上传目录和改动前代码；结算原页面在同目录，数据库在线备份位于备份卷 `/app/backups/settlement-20261214-161407-polish.sqlite3`。回滚仅恢复代码并重启/重建，不覆盖业务数据库。
 - 遗留问题：无已知功能问题；外部 Windows 浏览器、手机 Safari/Chrome 及钉钉/微信内置浏览器真机检查仍属于后续终端兼容性验收。
 
+### 2026-12-14 — 钉钉结算页改为整页滚动
+
+- 用户反馈：其他页面都是全页滚动，只有钉钉这一页只有下半部分能滚，上方品牌区像是被冻住。
+- 根因：结算模块被放在高度固定 640px、内部可滚动的 iframe 里，浏览器出现内外两条滚动条，主站 hero 区不参与滚动。
+- 修改文件：`static/settlement-entry.js`、`static/style.css`、`dingtalk-settlement/public/index.html`、`templates/dingtalk_settlement.html`、`templates/base.html`；新增 `dingtalk-settlement/tests/embed-height.test.mjs`。
+- 实现：模块在每次渲染后和 body 尺寸变化时向主站上报真实内容高度；主站按该高度设置 iframe，面板改为 `height:auto`，由主站页面承担唯一滚动条。模块内弹窗与 Toast 通过宿主视口变量定位，打开弹窗时锁定主站页面滚动。
+- 数据库迁移：无；未修改订单、账号、权限、SSO 票据、API、Nginx 或数据库结构。`app/server.py` 的 Cookie 策略保持原样（曾试验 `SameSite=Lax` 后已回退）。
+- 自动验证：模块前端 65 项（含新增 5 项高度上报与视口校验）、主站入口 7 项、结算服务端 26 项、主站真实模块集成全部通过；差异与 JavaScript 语法检查通过。
+- 浏览器验证：本地隔离环境实测，右侧仅一条全页滚动条；滚动时品牌区、流程条与台账连续滚动，不再出现上半部分冻结。验证用的临时页面与临时账号已删除。
+- 发布：代码已推送 GitHub（提交 `d9f258d`），**尚未发布到生产**，等待用户授权与 SSH 凭据。
+- 遗留问题：生产发布待执行；发布后需复核线上整页滚动、模块内弹窗定位与窄屏表现。
