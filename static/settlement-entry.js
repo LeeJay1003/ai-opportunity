@@ -36,30 +36,60 @@ async function openSettlementModule({iframe = null, basePath = "/settlement/", t
   return basePath;
 }
 
+let settlementConnectionTimer;
+let settlementAttempt = 0;
+
 function sizeSettlementPanel() {
   const panel = document.getElementById("dingtalk-module-panel");
   if (!panel) return;
-  const available = window.innerHeight - panel.getBoundingClientRect().top - 24;
-  panel.style.height = Math.max(220, available) + "px";
+  const viewportHeight = window.visualViewport?.height || window.innerHeight;
+  const available = viewportHeight - panel.getBoundingClientRect().top - 20;
+  const minimum = window.innerWidth <= 700 ? 420 : 480;
+  panel.style.height = Math.max(minimum, available) + "px";
 }
 
 async function activateDingTalkModule() {
+  const panel = document.getElementById("dingtalk-module-panel");
   const status = document.getElementById("dingtalk-module-status");
+  const statusTitle = document.getElementById("dingtalk-module-status-title");
   const statusWrap = document.getElementById("dingtalk-module-status-wrap");
   const retry = document.getElementById("dingtalk-module-retry");
   const frame = document.getElementById("dingtalk-settlement-frame");
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";
+  const attempt = ++settlementAttempt;
+  clearTimeout(settlementConnectionTimer);
+  panel.dataset.state = "loading";
+  panel.setAttribute("aria-busy", "true");
   statusWrap.hidden = false;
   status.hidden = false;
+  statusTitle.textContent = "正在安全连接结算工作台";
   retry.hidden = true;
+  frame.removeAttribute("src");
   frame.hidden = true;
-  status.textContent = "正在安全连接结算工作台…";
+  frame.classList.remove("is-ready");
+  status.textContent = "正在验证主站身份与权限，请稍候…";
+  settlementConnectionTimer = setTimeout(() => {
+    if (attempt !== settlementAttempt || panel.dataset.state !== "loading") return;
+    panel.dataset.state = "error";
+    statusTitle.textContent = "连接等待时间较长";
+    status.textContent = "网络响应较慢，可继续等待；若长时间无响应，请点击重新进入";
+    retry.hidden = false;
+  }, 15000);
   try {
-    await openSettlementModule({iframe: frame, ticketHeaders: {"X-CSRF-Token": csrf}});
-    status.hidden = true;
-    statusWrap.hidden = true;
+    const pendingFrame = {tagName: "IFRAME", src: "about:blank", hidden: true};
+    const source = await openSettlementModule({iframe: pendingFrame, ticketHeaders: {"X-CSRF-Token": csrf}});
+    if (attempt !== settlementAttempt) return;
+    frame.src = source;
+    frame.hidden = false;
+    status.textContent = "身份验证成功，正在载入工作台…";
   } catch (error) {
+    if (attempt !== settlementAttempt) return;
+    clearTimeout(settlementConnectionTimer);
     frame.removeAttribute("src");
+    frame.hidden = true;
+    panel.dataset.state = "error";
+    panel.setAttribute("aria-busy", "false");
+    statusTitle.textContent = "暂时无法进入结算工作台";
     status.textContent = error.message || "结算模块暂时无法进入，请稍后重试";
     retry.hidden = false;
   }
@@ -68,6 +98,16 @@ async function activateDingTalkModule() {
 document.addEventListener("DOMContentLoaded", () => {
   const panel = document.getElementById("dingtalk-module-panel");
   if (!panel) return;
+  const frame = document.getElementById("dingtalk-settlement-frame");
+  frame.addEventListener("load", () => {
+    if (!frame.getAttribute("src")?.startsWith("/settlement/")) return;
+    clearTimeout(settlementConnectionTimer);
+    panel.dataset.state = "ready";
+    panel.setAttribute("aria-busy", "false");
+    frame.classList.add("is-ready");
+    document.getElementById("dingtalk-module-status-wrap").hidden = true;
+    document.getElementById("dingtalk-module-retry").hidden = true;
+  });
   sizeSettlementPanel();
   window.addEventListener("resize", sizeSettlementPanel);
   window.addEventListener("load", sizeSettlementPanel, {once: true});

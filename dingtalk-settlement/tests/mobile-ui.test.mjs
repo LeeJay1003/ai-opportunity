@@ -6,7 +6,7 @@ import {test} from 'node:test';
 test('手机卡片保留全部字段与操作，表单滚动重置，嵌入与四页联动',async()=>{
 const html=await fs.readFile(new URL('../public/index.html',import.meta.url),'utf8');
 const seed=JSON.parse(await fs.readFile(new URL('../demo-seed.json',import.meta.url),'utf8'));
-const nodes=new Map(),navs=[],calls=[];let authenticated=false;
+const nodes=new Map(),navs=[],calls=[];let authenticated=false,poll;
 let state={...seed.settings,settingsRevision:1,records:seed.records.map((r,i)=>({...r,id:'DEMO-'+i,revision:1}))};
 class Element{
  constructor(id=''){this._id=id;this.value='';this.hidden=false;this.disabled=false;this.style={};this.dataset={};this.events={};this.classList={toggle:(name,v)=>{this.active=v;}};this._html='';if(id)nodes.set(id,this);}
@@ -37,11 +37,12 @@ class FormData{constructor(form){
  if(form?.id==='priceSettings')this.entries=[...nodes.get('main').innerHTML.matchAll(/<input type="number" name="([^"]+)" id="([^"]+)"/g)].map(m=>[m[1],nodes.get(m[2]).value]);
  else this.entries=['customer','manager','district','grid','product','quantity','unitPrice','amount','orderDate','notes'].map(k=>[k,nodes.get(k)?.value||'']);
  }[Symbol.iterator](){return this.entries[Symbol.iterator]();}}
-const context=vm.createContext({document,window:{location:{href:'http://127.0.0.1:3010/?embed=1'}},fetch,FormData,URL,crypto:{randomUUID:()=> '11111111-2222-3333-4444-555555555555'},Intl,Date,Blob,TextEncoder,TextDecoder,Uint8Array,DataView,Response,DecompressionStream,setInterval:()=>0,setTimeout:()=>0,clearTimeout:()=>{},console});
+const context=vm.createContext({document,window:{location:{href:'http://127.0.0.1:3010/?embed=1'}},fetch,FormData,URL,crypto:{randomUUID:()=> '11111111-2222-3333-4444-555555555555'},Intl,Date,Blob,TextEncoder,TextDecoder,Uint8Array,DataView,Response,DecompressionStream,setInterval:fn=>{poll=fn;return 0;},setTimeout:()=>0,clearTimeout:()=>{},console});
 vm.runInContext(html.match(/<script>([\s\S]*?)<\/script>/)[1],context);
 await new Promise(r=>setTimeout(r,20));assert.ok(nodes.get('enterDemo'));
 nodes.get('demoRole').value='admin';await nodes.get('enterDemo').events.click();
 assert.ok(nodes.get('main').innerHTML.includes('订购与结算台账'));
+assert.equal(nodes.get('main').className,'main motion-enter');
 const ledger=nodes.get('tableContent').innerHTML;
 assert.ok(ledger.includes('class="ledger-table" role="table"'));
 assert.equal((ledger.match(/data-label="/g)||[]).length,state.records.length*15);
@@ -50,6 +51,7 @@ for(const action of ['update','edit','history'])assert.equal((ledger.match(new R
 assert.equal(app.hidden,false);assert.equal(document.documentElement.active,true);assert.equal(nodes.get('accountButton').textContent,'模块管理');
 
 navs.find(n=>n.dataset.nav==='grids').onclick();
+assert.equal(nodes.get('main').className,'main motion-enter');
 assert.ok(nodes.get('main').innerHTML.includes('id="addProduct"'));
 assert.ok(!nodes.get('main').innerHTML.includes('DingTalk A1 初始默认 729 元；其他产品暂未定价。保存后'));
 nodes.get('defaultPrice0').value='800';
@@ -59,6 +61,7 @@ await nodes.get('productAddForm').onsubmit({preventDefault(){}});
 assert.equal(nodes.get('modal').hidden,true);
 assert.equal(state.prices['AI 智能键盘'],199.9);assert.equal(state.prices['DingTalk A1'],800);
 assert.ok(nodes.get('main').innerHTML.includes('AI 智能键盘'));
+assert.equal(nodes.get('main').className,'main');
 navs.find(n=>n.dataset.nav==='overview').onclick();
 nodes.get('modalBody').scrollTop=500;dialog.scrollTop=500;nodes.get('newOrder').events.click();assert.equal(nodes.get('modalBody').scrollTop,0);assert.equal(dialog.scrollTop,0);
 assert.ok(nodes.get('modalBody').innerHTML.includes('option value="AI 智能键盘"'));
@@ -78,6 +81,9 @@ assert.ok(nodes.get('main').innerHTML.includes('区县数据统计表'));assert.
 assert.ok(nodes.get('main').innerHTML.includes('AI 智能键盘'));
 nodes.get('statsProduct').onchange({target:{value:'AI 智能键盘'}});
 assert.ok(nodes.get('main').innerHTML.includes('4<span>件</span>'));
+assert.equal(nodes.get('main').className,'main');
+await poll();
+assert.equal(nodes.get('main').className,'main');
 console.log('UI wiring passed: add product and draft price, registration option sync, automatic amount/manual override, save, vertical district chart and statistics table with custom product filtering. DOM simulation, not native browser acceptance.');
 
 for(const page of ['overview','exceptions','statistics','grids']){navs.find(n=>n.dataset.nav===page).onclick();assert.equal(navs.find(n=>n.dataset.nav===page).active,true);assert.ok(nodes.get('main').innerHTML.length>100);}

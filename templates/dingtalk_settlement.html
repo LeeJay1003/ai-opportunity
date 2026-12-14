@@ -2,22 +2,44 @@
 {% block title %}钉钉 DingTalk · AI商机管理平台{% endblock %}
 {% block content %}
 <div class="settlement-page">
-  <div class="page-head settlement-page-head">
-    <div>
-      <div class="eyebrow">DINGTALK SETTLEMENT</div>
-      <h1>钉钉 DingTalk</h1>
-      <p>订购、出账、计提、结算全流程跟进；当前为全市共享台账。</p>
+  <section class="settlement-hero" aria-labelledby="settlement-page-title">
+    <div class="page-head settlement-page-head">
+      <div class="settlement-heading">
+        <span class="settlement-mark" aria-hidden="true">钉</span>
+        <div>
+          <div class="eyebrow">DINGTALK SETTLEMENT</div>
+          <h1 id="settlement-page-title">钉钉 DingTalk</h1>
+          <p>订购、出账、计提、结算全流程跟进；当前为全市共享台账。</p>
+        </div>
+      </div>
+      <div class="settlement-head-side">
+        <span class="settlement-secure"><i aria-hidden="true"></i>同源安全接入</span>
+        <span class="settlement-permission"><span>当前权限</span><strong>{{ {'admin':'管理员','operator':'业务人员','viewer':'只读用户'}.get(settlement_permission,'未授权') }}</strong></span>
+      </div>
     </div>
-    <span class="settlement-permission">当前权限：{{ {'admin':'管理员','operator':'业务人员','viewer':'只读用户'}.get(settlement_permission,'未授权') }}</span>
-  </div>
-  <section id="dingtalk-module-panel" class="settlement-module-panel" aria-label="钉钉结算跟进工作台">
+    <div class="settlement-flow" aria-label="结算业务流程">
+      <span><b>01</b><em>订购登记</em></span><i aria-hidden="true">→</i>
+      <span><b>02</b><em>出账跟进</em></span><i aria-hidden="true">→</i>
+      <span><b>03</b><em>计提复核</em></span><i aria-hidden="true">→</i>
+      <span><b>04</b><em>结算闭环</em></span>
+    </div>
+  </section>
+  <section id="dingtalk-module-panel" class="settlement-module-panel" data-state="loading" aria-label="钉钉结算跟进工作台" aria-busy="true">
     <div id="dingtalk-module-status-wrap" class="settlement-status-wrap">
-      <p id="dingtalk-module-status" class="settlement-status" role="status">正在安全连接结算工作台…</p>
+      <div class="settlement-connection">
+        <span class="settlement-loader" aria-hidden="true"><b>钉</b><i></i></span>
+        <div class="settlement-connection-copy">
+          <strong id="dingtalk-module-status-title">正在安全连接结算工作台</strong>
+          <p id="dingtalk-module-status" class="settlement-status" role="status">正在验证主站身份与权限，请稍候…</p>
+        </div>
+      </div>
+      <div class="settlement-skeleton" aria-hidden="true"><span></span><span></span><span></span></div>
       <button id="dingtalk-module-retry" class="btn primary" type="button" hidden>重新进入</button>
+      <small class="settlement-connection-note">登录与权限由 AI 商机管理平台统一管理</small>
     </div>
     <iframe id="dingtalk-settlement-frame" class="settlement-module-frame" title="钉钉结算跟进工作台" referrerpolicy="same-origin" hidden></iframe>
   </section>
   <noscript><p class="flash warning">请启用浏览器 JavaScript 后进入钉钉结算工作台。</p></noscript>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='settlement-entry.js', v='20261214-sso1') }}" defer></script>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='settlement-entry.js', v='20261214-settlement-polish1') }}" defer></script>{% endblock %}
